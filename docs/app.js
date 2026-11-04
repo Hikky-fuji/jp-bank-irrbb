@@ -33,6 +33,7 @@ const I = {
     profileEve: 'Highest economic-value sensitivity',
     profileNii: 'Highest earnings sensitivity',
     notes: 'Comparison notes',
+    notesPick: 'Bank shown',
     data: 'Source data',
     dataNote: 'Amounts are shown in JPY 100m. ΔNII keeps the disclosure sign in this table; the chart above reverses it so positive means higher income.',
     tableSummary: 'Summary',
@@ -72,6 +73,7 @@ const I = {
     profileEve: '経済価値感応度が最大',
     profileNii: '収益感応度が最大',
     notes: '比較するときの注意点',
+    notesPick: '表示する銀行',
     data: 'データ一覧',
     dataNote: '金額は億円表示です。この表のΔNIIは開示符号のまま、上のグラフは符号を反転してプラスを増益として表示します。',
     tableSummary: '要約',
@@ -97,8 +99,10 @@ let D;
 let P;
 let G = 'all';
 let T = 'summary';
+let NB = 'mufg';
 let charts = {};
 const selected = new Set(['mufg', 'smfg', 'mizuho']);
+const DEFAULT_SELECTED = ['mufg', 'smfg', 'mizuho'];
 const BRAND = {mufg: '--mufg', smfg: '--smfg', mizuho: '--mizuho'};
 
 const N = (object, key) => J ? object[key] : (object[`${key}_en`] || object[key]);
@@ -113,6 +117,29 @@ const ratio = (bank, period) => bank.data[period].eve.max / bank.data[period].ca
 const utilization = (bank, period) => ratio(bank, period) / bank.outlier_threshold_pct * 100;
 const otherPeriod = () => D.periods.find(period => period !== P);
 const icon = path => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+
+function readState(data) {
+  const params = new URLSearchParams(location.search);
+  const period = params.get('period');
+  const group = params.get('group');
+  const banks = (params.get('banks') || '').split(',').filter(id => data.banks.some(bank => bank.id === id)).slice(0, 3);
+  P = data.periods.includes(period) ? period : data.periods.at(-1);
+  G = ['all', 'mega', 'regional'].includes(group) ? group : 'all';
+  if (banks.length) {
+    selected.clear();
+    banks.forEach(id => selected.add(id));
+  }
+}
+
+function writeState() {
+  const params = new URLSearchParams();
+  if (P !== D.periods.at(-1)) params.set('period', P);
+  if (G !== 'all') params.set('group', G);
+  if ([...selected].join(',') !== DEFAULT_SELECTED.join(',')) params.set('banks', [...selected].join(','));
+  const query = params.toString();
+  history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}`);
+  document.querySelector('.lang').href = `${J ? '/' : '/ja/'}${query ? `?${query}` : ''}`;
+}
 
 function labels() {
   Q('title').textContent = I.title;
@@ -300,6 +327,10 @@ function shock() {
 function notes() {
   const rows = [[I.scope, 'scope'], [I.agg, 'aggregation'], [I.core, 'core_deposit']];
   Q('notes').innerHTML = `<thead><tr><th></th>${D.banks.map(bank => `<th>${N(bank, 'short')}</th>`).join('')}</tr></thead><tbody>${rows.map(([label, key]) => `<tr><th>${label}</th>${D.banks.map(bank => `<td>${N(bank, key)}</td>`).join('')}</tr>`).join('')}<tr><th>${I.source}</th>${D.banks.map(bank => `<td><a href="${bank.source.url}" target="_blank" rel="noopener">${N(bank.source, 'doc')}</a> (PDF ${bank.source.pdf_page})</td>`).join('')}</tr></tbody>`;
+  Q('notesPickLabel').textContent = I.notesPick;
+  Q('notesBank').innerHTML = D.banks.map(bank => `<option value="${bank.id}" ${bank.id === NB ? 'selected' : ''}>${N(bank, 'name')}</option>`).join('');
+  const bank = D.banks.find(item => item.id === NB) || D.banks[0];
+  Q('notesDetail').innerHTML = `${rows.map(([label, key]) => `<div><dt>${label}</dt><dd>${N(bank, key)}</dd></div>`).join('')}<div><dt>${I.basis}</dt><dd>${N(bank, 'capital_label')} · ${bank.outlier_threshold_pct}% ${I.threshold}</dd></div><div><dt>${I.source}</dt><dd><a href="${bank.source.url}" target="_blank" rel="noopener">${N(bank.source, 'doc')}</a> (PDF ${bank.source.pdf_page})</dd></div>`;
 }
 
 function dataTable() {
@@ -350,19 +381,22 @@ fetch((J ? '../' : '') + 'data/irrbb.json')
   })
   .then(data => {
     D = data;
-    P = data.periods.at(-1);
+    readState(data);
     labels();
     render();
+    writeState();
     Q('periodSeg').onclick = event => {
       if (!event.target.dataset.period) return;
       P = event.target.dataset.period;
       render();
+      writeState();
     };
     Q('groupSeg').onclick = event => {
       if (!event.target.dataset.group) return;
       G = event.target.dataset.group;
       controls();
       analytics();
+      writeState();
     };
     Q('picker').onchange = event => {
       const id = event.target.value;
@@ -378,6 +412,7 @@ fetch((J ? '../' : '') + 'data/irrbb.json')
       }
       Q('pickHelp').textContent = I.pickHelp;
       render();
+      writeState();
     };
     Q('mult').oninput = shock;
     Q('csvBtn').onclick = csv;
@@ -386,6 +421,10 @@ fetch((J ? '../' : '') + 'data/irrbb.json')
       T = event.target.dataset.tableView;
       controls();
       dataTable();
+    };
+    Q('notesBank').onchange = event => {
+      NB = event.target.value;
+      notes();
     };
     matchMedia('(prefers-color-scheme:dark)').onchange = render;
   })
