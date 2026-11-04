@@ -1,4 +1,6 @@
 import json
+import math
+import re
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -7,6 +9,18 @@ DATA_PATH = Path(__file__).parents[1] / "docs/data/irrbb.json"
 data = json.loads(DATA_PATH.read_text())
 errors = []
 ids = set()
+expected_scenarios = ("up", "down", "steepener", "flattener", "short_up", "short_down")
+
+if data.get("unit") != "JPY million":
+    errors.append("top level: unit must be JPY million")
+if data.get("scenarios") != list(expected_scenarios):
+    errors.append("top level: scenarios must use the canonical six-scenario order")
+periods = data.get("periods", [])
+if not periods or len(periods) != len(set(periods)) or periods != sorted(periods):
+    errors.append("top level: periods must be unique and chronological")
+for period in periods:
+    if not isinstance(period, str) or not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", period):
+        errors.append(f"top level: invalid period {period!r}")
 
 required_text = (
     "name", "name_en", "short", "short_en", "scope", "scope_en",
@@ -49,6 +63,14 @@ for bank in data["banks"]:
         row = bank["data"][period]
         eve = row.get("eve", {})
         nii = row.get("nii", {})
+        if set(eve) != set(expected_scenarios) | {"max"}:
+            errors.append(f"{bank_id} {period}: invalid ΔEVE keys")
+        if set(nii) != {"up", "down", "max"}:
+            errors.append(f"{bank_id} {period}: invalid ΔNII keys")
+        for label, values in (("ΔEVE", eve), ("ΔNII", nii)):
+            for key, value in values.items():
+                if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)):
+                    errors.append(f"{bank_id} {period}: {label} {key} must be a finite number or null")
         disclosed_eve = [eve.get(key) for key in data["scenarios"] if eve.get(key) is not None]
         disclosed_nii = [nii.get(key) for key in ("up", "down") if nii.get(key) is not None]
 
@@ -62,6 +84,10 @@ for bank in data["banks"]:
             errors.append(f"{bank_id} {period}: ΔNII max mismatch")
         if not isinstance(row.get("capital"), (int, float)) or row["capital"] <= 0:
             errors.append(f"{bank_id} {period}: capital must be positive")
+        elif isinstance(eve.get("max"), (int, float)):
+            ratio = eve["max"] / row["capital"] * 100
+            if not math.isfinite(ratio) or ratio < 0:
+                errors.append(f"{bank_id} {period}: invalid ΔEVE/capital ratio")
 
 if errors:
     raise SystemExit("\n".join(errors))

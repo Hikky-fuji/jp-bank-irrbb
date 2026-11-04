@@ -46,6 +46,8 @@ python3 -m http.server -d docs 8000
    1つのPDFに連結・単体・子銀行の表が複数入っているため、出力の `pdf_page` と `context` を見て、グループ連結の表を選びます。
 3. `docs/data/irrbb.json` に転記し、`python3 scripts/validate_data.py` を実行します。ΔEVE÷資本の比率は開示本文とも照合します。
 
+画面変更時は `python3 scripts/validate_site.py` と `node --check docs/app.js` も実行します。日英ページの要素ID、メタデータ、favicon、ローカル資産参照、JavaScript構文を検査できます。
+
 ## 注意
 
 - ΔEVEは各行の内部前提（コア預金の満期、通貨間の相関、期限前返済のモデル）に大きく依存します。横比較は目安です。
