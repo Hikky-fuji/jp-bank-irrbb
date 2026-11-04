@@ -1,5 +1,5 @@
 {
-  "description": "日本のメガバンク3グループ IRRBB1（銀行勘定の金利リスク）開示値。単位: 百万円。ΔEVE・ΔNIIは開示の符号どおり（プラス = 経済価値/金利収益の減少）。",
+  "description": "日本の銀行の IRRBB1（銀行勘定の金利リスク）開示値。単位: 百万円。ΔEVE・ΔNIIは開示の符号どおり（プラス = 経済価値/金利収益の減少）。",
   "unit": "百万円",
   "periods": ["2025-03", "2026-03"],
   "scenarios": ["up", "down", "steepener", "flattener", "short_up", "short_down"],
