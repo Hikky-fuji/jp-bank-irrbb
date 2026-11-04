@@ -493,6 +493,66 @@
           "capital": 942208
         }
       }
+    },
+    {
+      "id": "chiba",
+      "group": "regional",
+      "name": "千葉銀行",
+      "name_en": "The Chiba Bank",
+      "short": "千葉",
+      "short_en": "Chiba",
+      "scope": "千葉銀行連結（重要性の観点から単体IRRBBと同額。Tier1資本も単体値）",
+      "scope_en": "Chiba Bank consolidated; treated as equal to bank-only IRRBB for materiality, including bank-only Tier 1 capital",
+      "capital_basis": "tier1",
+      "outlier_threshold_pct": 15,
+      "capital_label": "Tier1資本",
+      "capital_label_en": "Tier 1 capital",
+      "aggregation": "通貨間相関を考慮せず、通貨別の経済価値・期間収益の減少額を単純合算",
+      "aggregation_en": "Decreases summed across currencies without cross-currency correlations.",
+      "core_deposit": "金融庁が定める保守的な前提を採用",
+      "core_deposit_en": "Uses the conservative assumption prescribed by the FSA.",
+      "source": {
+        "doc": "千葉銀行ディスクロージャー誌2026",
+        "doc_en": "Chiba Bank 2026 disclosure",
+        "url": "https://www.chibabank.co.jp/f/disclosure_2026_02",
+        "pdf_page": 86
+      },
+      "data": {
+        "2026-03": {
+          "eve": {
+            "up": 52457,
+            "down": 30895,
+            "steepener": 53439,
+            "flattener": 148,
+            "short_up": 13849,
+            "short_down": 30696,
+            "max": 53439
+          },
+          "nii": {
+            "up": 4625,
+            "down": 51082,
+            "max": 51082
+          },
+          "capital": 1084835
+        },
+        "2025-03": {
+          "eve": {
+            "up": 45704,
+            "down": 18362,
+            "steepener": 46918,
+            "flattener": 95,
+            "short_up": 10631,
+            "short_down": 29863,
+            "max": 46918
+          },
+          "nii": {
+            "up": 2971,
+            "down": 47388,
+            "max": 47388
+          },
+          "capital": 991077
+        }
+      }
     }
   ]
 }
