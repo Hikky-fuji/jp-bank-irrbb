@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日本の銀行 金利リスク・ダッシュボード</title><meta name="description" content="日本の銀行のIRRBB、ΔEVE、ΔNII開示を比較します。">
+<meta property="og:title" content="日本の銀行 金利リスク・ダッシュボード"><meta property="og:description" content="日本の銀行のIRRBB、ΔEVE、ΔNII開示を比較します。"><meta property="og:type" content="website"><meta property="og:url" content="https://jp-bank-irrbb.vercel.app/ja/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script><script src="../app.js" defer></script></head>
+<body><main><header class="top"><div><h1 id="title"></h1><p class="lede" id="lede"></p><p class="sub" id="asof"></p></div><a class="lang" href="/">English</a></header>
+<section class="card"><h2 id="selectTitle"></h2><div class="pick" id="picker"></div></section><div class="tiles" id="tiles"></div>
+<section class="card"><div class="row"><div><h2 id="eveTitle"></h2><p class="sub" id="eveSub"></p></div><div class="seg" id="periodSeg"></div></div><div class="legend" id="legend1"></div><div class="chart-box"><canvas id="eveChart"></canvas></div></section>
+<div class="grid2"><section class="card"><h2 id="shockTitle"></h2><p class="sub" id="shockSub"></p><label><span id="multText">倍率</span>: <strong id="multLabel"></strong></label><input id="mult" type="range" min=".5" max="4" step=".25" value="1"><div class="shock" id="shock"></div></section><section class="card"><h2 id="niiTitle"></h2><p class="sub" id="niiSub"></p><div class="legend" id="legend2"></div><div class="chart-box"><canvas id="niiChart"></canvas></div></section></div>
+<section class="card"><h2 id="notesTitle"></h2><div class="table-wrap"><table id="notes"></table></div></section>
+<section class="card"><div class="row"><h2 id="dataTitle"></h2><div class="seg"><button id="csvBtn" type="button"></button></div></div><div class="table-wrap"><table id="dataTable"></table></div></section><footer id="footer"></footer></main></body></html>
