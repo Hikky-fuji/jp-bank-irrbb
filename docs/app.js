@@ -28,6 +28,10 @@ const I = {
     shocks: 'Linear scaling; the red marker is each bank’s 15% or 20% supervisory outlier threshold.',
     nii: 'ΔNII: 12-month income change',
     niis: 'Signs are reversed here, so positive means higher income (JPY 100m).',
+    profile: 'Economic-value vs earnings sensitivity',
+    profiles: 'Max ΔEVE and max disclosed ΔNII as percentages of capital. ΔNII normalization is for comparison, not a supervisory threshold.',
+    profileEve: 'Highest economic-value sensitivity',
+    profileNii: 'Highest earnings sensitivity',
     notes: 'Comparison notes',
     data: 'Source data',
     dataNote: 'Amounts are shown in JPY 100m. ΔNII keeps the disclosure sign in this table; the chart above reverses it so positive means higher income.',
@@ -63,6 +67,10 @@ const I = {
     shocks: '線形近似。赤線は各行の15%または20%の重要性テスト基準です。',
     nii: 'ΔNII：12か月の金利収益の変化',
     niis: '開示符号を反転し、プラスを増益として表示します（億円）。',
+    profile: '経済価値リスクと収益リスク',
+    profiles: '最大ΔEVEと開示された最大ΔNIIを資本比で比較します。ΔNIIの資本比は比較用で、監督上の基準ではありません。',
+    profileEve: '経済価値感応度が最大',
+    profileNii: '収益感応度が最大',
     notes: '比較するときの注意点',
     data: 'データ一覧',
     dataNote: '金額は億円表示です。この表のΔNIIは開示符号のまま、上のグラフは符号を反転してプラスを増益として表示します。',
@@ -120,6 +128,7 @@ function labels() {
     ['eveTitle', I.eve, 'M4 19V9m6 10V5m6 14v-7m4 7H2'],
     ['shockTitle', I.shock, 'M4 12h16m-4-4 4 4-4 4'],
     ['niiTitle', I.nii, 'M3 17l6-6 4 4 8-9M15 6h6v6'],
+    ['profileTitle', I.profile, 'M4 19V5m0 14h16M8 15l3-4 3 2 5-7'],
     ['notesTitle', I.notes, 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20m0-6v-4m0-4h.01'],
     ['dataTitle', I.data, 'M4 5h16M4 12h16M4 19h16']
   ].forEach(([id, text, path]) => Q(id).innerHTML = icon(path) + text);
@@ -127,9 +136,11 @@ function labels() {
   Q('eveSub').textContent = I.eves;
   Q('shockSub').textContent = I.shocks;
   Q('niiSub').textContent = I.niis;
+  Q('profileSub').textContent = I.profiles;
   Q('footer').textContent = I.disclaimer;
   Q('eveChart').setAttribute('aria-label', I.eve);
   Q('niiChart').setAttribute('aria-label', I.nii);
+  Q('profileChart').setAttribute('aria-label', I.profile);
 }
 
 function controls() {
@@ -239,6 +250,42 @@ function niiChart() {
   });
 }
 
+function profileChart() {
+  const rows = D.banks.map(bank => ({
+    bank,
+    eve: ratio(bank, P),
+    nii: bank.data[P].nii.max / bank.data[P].capital * 100
+  }));
+  const highEve = [...rows].sort((a, b) => b.eve - a.eve)[0];
+  const highNii = [...rows].sort((a, b) => b.nii - a.nii)[0];
+  Q('profileSummary').innerHTML = `<span><strong>${I.profileEve}:</strong> ${N(highEve.bank, 'short')} ${PC(highEve.eve)}</span><span><strong>${I.profileNii}:</strong> ${N(highNii.bank, 'short')} ${PC(highNii.nii)}</span>`;
+  charts.profile?.destroy();
+  charts.profile = new Chart(Q('profileChart'), {
+    type: 'scatter',
+    data: {datasets: rows.map(row => ({
+      label: N(row.bank, 'short'),
+      data: [{x: +row.eve.toFixed(2), y: +row.nii.toFixed(2)}],
+      backgroundColor: COLOR(row.bank),
+      borderColor: C('--surface'),
+      borderWidth: 2,
+      pointRadius: selected.has(row.bank.id) ? 7 : 5,
+      pointHoverRadius: 8
+    }))},
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {display: false},
+        tooltip: {callbacks: {label: context => `${context.dataset.label}: ΔEVE ${PC(context.raw.x)}, ΔNII ${PC(context.raw.y)}`}}
+      },
+      scales: {
+        x: {title: {display: true, text: 'max ΔEVE / capital', color: C('--text-2')}, grid: {color: C('--grid')}, ticks: {color: C('--text-2'), callback: value => `${value}%`}},
+        y: {title: {display: true, text: 'max ΔNII / capital', color: C('--text-2')}, grid: {color: C('--grid')}, ticks: {color: C('--text-2'), callback: value => `${value}%`}}
+      }
+    }
+  });
+}
+
 function shock() {
   const multiplier = +Q('mult').value;
   Q('multLabel').textContent = `×${multiplier}`;
@@ -290,6 +337,7 @@ function render() {
   legends();
   eveChart();
   niiChart();
+  profileChart();
   shock();
   notes();
   dataTable();
