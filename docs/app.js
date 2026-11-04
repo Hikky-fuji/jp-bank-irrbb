@@ -1,18 +1,347 @@
-const L=document.documentElement.lang,J=L==='ja',Q=id=>document.getElementById(id),C=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const I={en:{title:'Japanese Bank Interest Rate Risk Dashboard',lede:'Compare public IRRBB disclosures across Japanese banks. ΔEVE is the decline in economic value; ΔNII is the decline in 12-month net interest income.',select:'Highlight up to three banks',eve:'ΔEVE by supervisory scenario',eves:'Percent of the applicable capital basis. Missing disclosures remain blank.',shock:'Parallel-up sensitivity (illustrative)',shocks:'Linear scaling; the red marker is each bank’s 15% or 20% supervisory outlier threshold.',nii:'ΔNII: 12-month income change',niis:'Signs are reversed here, so positive means higher income (JPY 100m).',notes:'Comparison notes',data:'Source data',disclaimer:'Not investment advice. Compiled from public Pillar 3 disclosures.',source:'Source',scope:'Scope',agg:'Currency aggregation',core:'Core-deposit assumption',bank:'Bank',date:'Date',capital:'Capital',threshold:'threshold',mult:'Multiplier',csv:'Download selected CSV'},ja:{title:'日本の銀行 金利リスク・ダッシュボード',lede:'日本の銀行が開示するIRRBBを比較します。ΔEVEは経済価値の減少、ΔNIIは今後12か月の金利収益の減少です。',select:'色を付ける銀行（最大3行）',eve:'シナリオ別 ΔEVE ÷ 資本',eves:'各行に適用される資本分母に対する比率。未開示値は空欄です。',shock:'上方パラレル感応度（概算）',shocks:'線形近似。赤線は各行の15%または20%の重要性テスト基準です。',nii:'ΔNII：12か月の金利収益の変化',niis:'開示符号を反転し、プラスを増益として表示します（億円）。',notes:'比較するときの注意点',data:'データ一覧',disclaimer:'公開情報を整理したもので、投資助言ではありません。',source:'出典',scope:'計測対象',agg:'通貨の集計方法',core:'コア預金の前提',bank:'銀行',date:'基準日',capital:'資本',threshold:'基準',mult:'倍率',csv:'選択中をCSV出力'}}[L];
-const S={up:J?'上方パラレル':'Parallel up',down:J?'下方パラレル':'Parallel down',steepener:J?'スティープ化':'Steepener',flattener:J?'フラット化':'Flattener',short_up:J?'短期金利上昇':'Short rate up',short_down:J?'短期金利低下':'Short rate down'};
-let D,P,charts={},sel=new Set(['mufg','smfg','mizuho']);
-const N=(o,k)=>J?o[k]:(o[k+'_en']||o[k]),F=v=>v==null?'—':(v/100).toLocaleString(L,{maximumFractionDigits:0}),PC=(v,d=2)=>v.toFixed(d)+'%',PD=p=>J?p.replace(/^(\d{4})-(\d{2})$/,(_,y,m)=>`${y}年${+m}月末`):p,BRAND={mufg:'--mufg',smfg:'--smfg',mizuho:'--mizuho'},CLR=b=>sel.has(b.id)?C(BRAND[b.id]||'--s'+([...sel].indexOf(b.id)+1)):C('--gray'),ICO=d=>`<svg class="icon" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
-function labels(){Q('title').textContent=I.title;Q('lede').textContent=I.lede;Q('selectTitle').textContent=I.select;Q('multText').textContent=I.mult;Q('csvBtn').textContent=I.csv;[['eveTitle',I.eve,'M4 19V9m6 10V5m6 14v-7m4 7H2'],['shockTitle',I.shock,'M4 12h16m-4-4 4 4-4 4'],['niiTitle',I.nii,'M3 17l6-6 4 4 8-9M15 6h6v6'],['notesTitle',I.notes,'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20m0-6v-4m0-4h.01'],['dataTitle',I.data,'M4 5h16M4 12h16M4 19h16']].forEach(x=>Q(x[0]).innerHTML=ICO(x[2])+x[1]);Q('eveSub').textContent=I.eves;Q('shockSub').textContent=I.shocks;Q('niiSub').textContent=I.niis;Q('footer').textContent=I.disclaimer}
-function controls(){Q('periodSeg').innerHTML=[...D.periods].reverse().map(p=>`<button data-p="${p}" aria-pressed="${p===P}">${PD(p)}</button>`).join('');Q('picker').innerHTML=D.banks.map(b=>`<label class="${sel.has(b.id)?'on':''}"><input type="checkbox" value="${b.id}" ${sel.has(b.id)?'checked':''}>${N(b,'short')}</label>`).join('')}
-function tiles(){let prev=D.periods[0],cur=D.periods.at(-1);Q('tiles').innerHTML=D.banks.map(b=>{let d=b.data[cur],p=b.data[prev],r=d.eve.max/d.capital*100,rp=p.eve.max/p.capital*100,k=Object.keys(S).find(k=>d.eve[k]===d.eve.max),l=b.outlier_threshold_pct,z=Math.max(25,l+5);return `<article class="tile"><div class="who"><i class="dot" style="background:${CLR(b)}"></i>${N(b,'name')}</div><div class="big">${PC(r)} <small>ΔEVE / ${N(b,'capital_label')}</small></div><div class="sub">${PD(prev)} ${PC(rp)}</div><div class="meter"><i style="width:${r/z*100}%;background:${CLR(b)}"></i><b style="left:${l/z*100}%"></b></div><div class="meter-cap"><span>0%</span><span>${I.threshold} ${l}%</span><span>${z}%</span></div><dl><dt>ΔEVE max</dt><dd>${F(d.eve.max)}</dd><dt>Scenario</dt><dd>${S[k]}</dd><dt>${N(b,'capital_label')}</dt><dd>${F(d.capital)}</dd></dl></article>`}).join('')}
-const O=()=>({responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:C('--text-2')}},y:{grid:{color:C('--grid')},ticks:{color:C('--text-2'),callback:v=>v+'%'}}}});
-function legends(){let h=D.banks.map(b=>`<span><i class="dot" style="background:${CLR(b)}"></i>${N(b,'short')}</span>`).join('');Q('legend1').innerHTML=h;Q('legend2').innerHTML=h}
-function eve(){let ks=Object.keys(S);charts.e?.destroy();charts.e=new Chart(Q('eveChart'),{type:'bar',data:{labels:ks.map(k=>S[k]),datasets:D.banks.map(b=>({label:N(b,'short'),backgroundColor:CLR(b),borderRadius:3,maxBarThickness:15,data:ks.map(k=>b.data[P].eve[k]==null?null:+(b.data[P].eve[k]/b.data[P].capital*100).toFixed(2))}))},options:O()})}
-function nii(){let p=D.periods.at(-1),o=O();o.scales.y.ticks.callback=v=>v.toLocaleString();charts.n?.destroy();charts.n=new Chart(Q('niiChart'),{type:'bar',data:{labels:[S.up,S.down],datasets:D.banks.map(b=>({label:N(b,'short'),backgroundColor:CLR(b),borderRadius:3,maxBarThickness:23,data:['up','down'].map(k=>b.data[p].nii[k]==null?null:-b.data[p].nii[k]/100)}))},options:o})}
-function shock(){let m=+Q('mult').value;Q('multLabel').textContent='×'+m;let p=D.periods.at(-1),z=35;Q('shock').innerHTML=D.banks.map(b=>{let r=b.data[p].eve.up/b.data[p].capital*100*m,l=b.outlier_threshold_pct;return `<div class="bar"><span>${N(b,'short')}</span><div class="track"><i style="width:${r/z*100}%;background:${CLR(b)}"></i><b style="left:${l/z*100}%"></b></div><span class="num">${PC(r,1)}</span></div>`}).join('')}
-function notes(){Q('notes').innerHTML=`<thead><tr><th></th>${D.banks.map(b=>`<th>${N(b,'short')}</th>`).join('')}</tr></thead><tbody>${[[I.scope,'scope'],[I.agg,'aggregation'],[I.core,'core_deposit']].map(([l,k])=>`<tr><th>${l}</th>${D.banks.map(b=>`<td>${N(b,k)}</td>`).join('')}</tr>`).join('')}<tr><th>${I.source}</th>${D.banks.map(b=>`<td><a href="${b.source.url}" target="_blank" rel="noopener">${N(b.source,'doc')}</a> (PDF ${b.source.pdf_page})</td>`).join('')}</tr></tbody>`}
-function table(){let ks=Object.keys(S);Q('dataTable').innerHTML=`<thead><tr><th>${I.bank}</th><th>${I.date}</th>${ks.map(k=>`<th>ΔEVE ${S[k]}</th>`).join('')}<th>max</th><th>ΔNII ↑</th><th>ΔNII ↓</th><th>${I.capital}</th><th>ratio</th></tr></thead><tbody>${D.banks.flatMap(b=>[...D.periods].reverse().map(p=>{let d=b.data[p];return `<tr><td>${N(b,'short')}</td><td>${PD(p)}</td>${ks.map(k=>`<td class="num">${F(d.eve[k])}</td>`).join('')}<td class="num">${F(d.eve.max)}</td><td class="num">${F(d.nii.up)}</td><td class="num">${F(d.nii.down)}</td><td class="num">${F(d.capital)}</td><td class="num">${PC(d.eve.max/d.capital*100)}</td></tr>`})).join('')}</tbody>`}
-function csv(){let keys=Object.keys(S),banks=D.banks.filter(b=>sel.size===0||sel.has(b.id)),head=['bank','date',...keys.map(k=>'eve_'+k),'eve_max','nii_up','nii_down','capital','capital_basis','outlier_threshold_pct','source_url','pdf_page'],rows=banks.map(b=>{let d=b.data[P];return [N(b,'name'),P,...keys.map(k=>d.eve[k]),d.eve.max,d.nii.up,d.nii.down,d.capital,b.capital_basis,b.outlier_threshold_pct,b.source.url,b.source.pdf_page]}),esc=v=>v==null?'':`"${String(v).replaceAll('"','""')}"`,blob=new Blob(['\ufeff'+[head,...rows].map(r=>r.map(esc).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`jp-bank-irrbb-${P}.csv`;a.click();URL.revokeObjectURL(a.href)}
-function render(){controls();tiles();legends();eve();nii();shock();notes();table()}
-fetch((J?'../':'')+'data/irrbb.json').then(r=>r.json()).then(d=>{D=d;P=d.periods.at(-1);labels();Q('asof').textContent=(J?'基準日 ':'As of ')+PD(P);render();Q('periodSeg').onclick=e=>{if(e.target.dataset.p){P=e.target.dataset.p;controls();eve()}};Q('picker').onchange=e=>{let id=e.target.value;if(e.target.checked){if(sel.size>=3){e.target.checked=false;return}sel.add(id)}else sel.delete(id);render()};Q('mult').oninput=shock;Q('csvBtn').onclick=csv;matchMedia('(prefers-color-scheme:dark)').onchange=render});
+const L = document.documentElement.lang;
+const J = L === 'ja';
+const Q = id => document.getElementById(id);
+const C = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+const I = {
+  en: {
+    title: 'Japanese Bank Interest Rate Risk Dashboard',
+    lede: 'Compare public IRRBB disclosures across Japanese banks. ΔEVE is the decline in economic value; ΔNII is the decline in 12-month net interest income.',
+    select: 'Highlight up to three banks',
+    pickHelp: 'All banks remain visible. Selected banks receive persistent colors across every chart.',
+    pickLimit: 'Three banks are already highlighted. Clear one before adding another.',
+    rank: 'Supervisory-threshold utilization',
+    ranks: 'Max ΔEVE divided by each bank’s applicable 15% or 20% threshold. 100% means the supervisory outlier threshold.',
+    highestRatio: 'Highest disclosed ratio',
+    closestLimit: 'Closest to threshold',
+    biggestMove: 'Largest year-on-year move',
+    commonScenario: 'Most common max scenario',
+    ofLimit: 'of threshold',
+    vs: 'vs',
+    banks: 'banks',
+    all: 'All banks',
+    mega: 'Megabanks',
+    regional: 'Regional banks',
+    eve: 'ΔEVE by supervisory scenario',
+    eves: 'Percent of the applicable capital basis. Missing disclosures remain blank.',
+    shock: 'Parallel-up sensitivity (illustrative)',
+    shocks: 'Linear scaling; the red marker is each bank’s 15% or 20% supervisory outlier threshold.',
+    nii: 'ΔNII: 12-month income change',
+    niis: 'Signs are reversed here, so positive means higher income (JPY 100m).',
+    notes: 'Comparison notes',
+    data: 'Source data',
+    dataNote: 'Amounts are shown in JPY 100m. ΔNII keeps the disclosure sign in this table; the chart above reverses it so positive means higher income.',
+    tableSummary: 'Summary',
+    tableAll: 'All scenarios',
+    disclaimer: 'Not investment advice. Compiled from public Pillar 3 disclosures.',
+    source: 'Source', scope: 'Scope', agg: 'Currency aggregation', core: 'Core-deposit assumption',
+    bank: 'Bank', date: 'Date', capital: 'Capital', basis: 'Capital basis', coverage: 'Scenario coverage',
+    utilization: 'Threshold use', threshold: 'threshold', mult: 'Multiplier', csv: 'Download selected CSV',
+    scenario: 'Scenario', error: 'Data could not be loaded. Please reload the page.'
+  },
+  ja: {
+    title: '日本の銀行 金利リスク・ダッシュボード',
+    lede: '日本の銀行が開示するIRRBBを比較します。ΔEVEは経済価値の減少、ΔNIIは今後12か月の金利収益の減少です。',
+    select: '色を付ける銀行（最大3行）',
+    pickHelp: '全行を表示したまま、選択した最大3行をすべてのグラフで同じ色に固定します。',
+    pickLimit: 'すでに3行を選択しています。別の銀行を選ぶ前に1行解除してください。',
+    rank: '重要性テスト基準の利用率',
+    ranks: '各行の最大ΔEVEを、適用される15%または20%基準で正規化。100%で重要性テスト基準に到達します。',
+    highestRatio: '開示比率が最大',
+    closestLimit: '基準に最も近い',
+    biggestMove: '前年差が最大',
+    commonScenario: '最大値になりやすいシナリオ',
+    ofLimit: '基準を利用',
+    vs: '比',
+    banks: '行',
+    all: '全行',
+    mega: 'メガ',
+    regional: '地銀',
+    eve: 'シナリオ別 ΔEVE ÷ 資本',
+    eves: '各行に適用される資本分母に対する比率。未開示値は空欄です。',
+    shock: '上方パラレル感応度（概算）',
+    shocks: '線形近似。赤線は各行の15%または20%の重要性テスト基準です。',
+    nii: 'ΔNII：12か月の金利収益の変化',
+    niis: '開示符号を反転し、プラスを増益として表示します（億円）。',
+    notes: '比較するときの注意点',
+    data: 'データ一覧',
+    dataNote: '金額は億円表示です。この表のΔNIIは開示符号のまま、上のグラフは符号を反転してプラスを増益として表示します。',
+    tableSummary: '要約',
+    tableAll: '全シナリオ',
+    disclaimer: '公開情報を整理したもので、投資助言ではありません。',
+    source: '出典', scope: '計測対象', agg: '通貨の集計方法', core: 'コア預金の前提',
+    bank: '銀行', date: '基準日', capital: '資本', basis: '資本基準', coverage: 'シナリオ開示',
+    utilization: '基準利用率', threshold: '基準', mult: '倍率', csv: '選択中をCSV出力',
+    scenario: 'シナリオ', error: 'データを読み込めませんでした。ページを再読み込みしてください。'
+  }
+}[L];
+
+const S = {
+  up: J ? '上方パラレル' : 'Parallel up',
+  down: J ? '下方パラレル' : 'Parallel down',
+  steepener: J ? 'スティープ化' : 'Steepener',
+  flattener: J ? 'フラット化' : 'Flattener',
+  short_up: J ? '短期金利上昇' : 'Short rate up',
+  short_down: J ? '短期金利低下' : 'Short rate down'
+};
+
+let D;
+let P;
+let G = 'all';
+let T = 'summary';
+let charts = {};
+const selected = new Set(['mufg', 'smfg', 'mizuho']);
+const BRAND = {mufg: '--mufg', smfg: '--smfg', mizuho: '--mizuho'};
+
+const N = (object, key) => J ? object[key] : (object[`${key}_en`] || object[key]);
+const F = value => value == null ? '—' : (value / 100).toLocaleString(L, {maximumFractionDigits: 0});
+const PC = (value, digits = 2) => `${value.toFixed(digits)}%`;
+const PP = value => `${value > 0 ? '+' : ''}${value.toFixed(2)}pp`;
+const PD = period => J ? period.replace(/^(\d{4})-(\d{2})$/, (_, y, m) => `${y}年${+m}月末`) : period;
+const COLOR = bank => selected.has(bank.id)
+  ? C(BRAND[bank.id] || `--s${[...selected].indexOf(bank.id) + 1}`)
+  : C('--gray');
+const ratio = (bank, period) => bank.data[period].eve.max / bank.data[period].capital * 100;
+const utilization = (bank, period) => ratio(bank, period) / bank.outlier_threshold_pct * 100;
+const otherPeriod = () => D.periods.find(period => period !== P);
+const icon = path => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+
+function labels() {
+  Q('title').textContent = I.title;
+  Q('lede').textContent = I.lede;
+  Q('selectTitle').textContent = I.select;
+  Q('pickHelp').textContent = I.pickHelp;
+  Q('pickHelp').setAttribute('aria-live', 'polite');
+  Q('multText').textContent = I.mult;
+  Q('csvBtn').textContent = I.csv;
+  Q('dataSub').textContent = I.dataNote;
+  [
+    ['rankTitle', I.rank, 'M3 3v18h18M7 16l4-4 3 3 5-7'],
+    ['eveTitle', I.eve, 'M4 19V9m6 10V5m6 14v-7m4 7H2'],
+    ['shockTitle', I.shock, 'M4 12h16m-4-4 4 4-4 4'],
+    ['niiTitle', I.nii, 'M3 17l6-6 4 4 8-9M15 6h6v6'],
+    ['notesTitle', I.notes, 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20m0-6v-4m0-4h.01'],
+    ['dataTitle', I.data, 'M4 5h16M4 12h16M4 19h16']
+  ].forEach(([id, text, path]) => Q(id).innerHTML = icon(path) + text);
+  Q('rankSub').textContent = I.ranks;
+  Q('eveSub').textContent = I.eves;
+  Q('shockSub').textContent = I.shocks;
+  Q('niiSub').textContent = I.niis;
+  Q('footer').textContent = I.disclaimer;
+  Q('eveChart').setAttribute('aria-label', I.eve);
+  Q('niiChart').setAttribute('aria-label', I.nii);
+}
+
+function controls() {
+  Q('asof').textContent = (J ? '基準日 ' : 'As of ') + PD(P);
+  Q('periodSeg').innerHTML = [...D.periods].reverse().map(period =>
+    `<button data-period="${period}" aria-pressed="${period === P}">${PD(period)}</button>`
+  ).join('');
+  Q('groupSeg').innerHTML = ['all', 'mega', 'regional'].map(group =>
+    `<button data-group="${group}" aria-pressed="${group === G}">${I[group]}</button>`
+  ).join('');
+  Q('tableSeg').innerHTML = [['summary', I.tableSummary], ['all', I.tableAll]].map(([view, label]) =>
+    `<button data-table-view="${view}" aria-pressed="${view === T}">${label}</button>`
+  ).join('');
+  Q('picker').innerHTML = D.banks.map(bank =>
+    `<label class="${selected.has(bank.id) ? 'on' : ''}"><input type="checkbox" value="${bank.id}" ${selected.has(bank.id) ? 'checked' : ''}><span>${N(bank, 'short')}</span></label>`
+  ).join('');
+}
+
+function analytics() {
+  const banks = D.banks.filter(bank => G === 'all' || bank.group === G);
+  const previous = otherPeriod();
+  const rows = banks.map(bank => ({
+    bank,
+    ratio: ratio(bank, P),
+    use: utilization(bank, P),
+    delta: ratio(bank, P) - ratio(bank, previous),
+    scenario: Object.keys(S).find(key => bank.data[P].eve[key] === bank.data[P].eve.max)
+  })).sort((a, b) => b.use - a.use);
+  const highestRatio = [...rows].sort((a, b) => b.ratio - a.ratio)[0];
+  const biggestMove = [...rows].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))[0];
+  const scenarioCounts = rows.reduce((counts, row) => ({...counts, [row.scenario]: (counts[row.scenario] || 0) + 1}), {});
+  const common = Object.entries(scenarioCounts).sort((a, b) => b[1] - a[1])[0];
+  const cards = [
+    [I.highestRatio, N(highestRatio.bank, 'short'), PC(highestRatio.ratio)],
+    [I.closestLimit, N(rows[0].bank, 'short'), `${PC(rows[0].use, 1)} ${I.ofLimit}`],
+    [I.biggestMove, N(biggestMove.bank, 'short'), `${PP(biggestMove.delta)} ${I.vs} ${PD(previous)}`],
+    [I.commonScenario, S[common[0]], `${common[1]} / ${rows.length} ${I.banks}`]
+  ];
+  Q('insights').innerHTML = cards.map(([label, value, detail]) =>
+    `<article class="insight"><span>${label}</span><strong>${value}</strong><small>${detail}</small></article>`
+  ).join('');
+  Q('ranking').innerHTML = rows.map((row, index) =>
+    `<div class="rank-row"><span class="rank-no">${index + 1}</span><span class="rank-bank"><i class="dot" style="background:${COLOR(row.bank)}"></i>${N(row.bank, 'short')}</span><div class="rank-track" title="${PC(row.use, 1)} ${I.ofLimit}"><i style="width:${Math.min(row.use, 100)}%;background:${COLOR(row.bank)}"></i></div><span class="rank-value"><strong>${PC(row.ratio)}</strong><small>${PC(row.use, 1)} ${I.ofLimit}</small></span><span class="rank-delta ${row.delta > 0 ? 'up' : row.delta < 0 ? 'down' : ''}">${PP(row.delta)}</span></div>`
+  ).join('');
+}
+
+function tiles() {
+  const previous = otherPeriod();
+  Q('tiles').innerHTML = D.banks.map(bank => {
+    const data = bank.data[P];
+    const currentRatio = ratio(bank, P);
+    const priorRatio = ratio(bank, previous);
+    const scenario = Object.keys(S).find(key => data.eve[key] === data.eve.max);
+    const limit = bank.outlier_threshold_pct;
+    const scale = Math.max(25, limit + 5);
+    return `<article class="tile"><div class="who"><i class="dot" style="background:${COLOR(bank)}"></i>${N(bank, 'name')}</div><div class="big">${PC(currentRatio)} <small>ΔEVE / ${N(bank, 'capital_label')}</small></div><div class="sub">${PD(previous)} ${PC(priorRatio)} · ${PP(currentRatio - priorRatio)}</div><div class="meter"><i style="width:${currentRatio / scale * 100}%;background:${COLOR(bank)}"></i><b style="left:${limit / scale * 100}%"></b></div><div class="meter-cap"><span>0%</span><span>${I.threshold} ${limit}%</span><span>${scale}%</span></div><dl><dt>ΔEVE max</dt><dd>${F(data.eve.max)}</dd><dt>${I.scenario}</dt><dd>${S[scenario]}</dd><dt>${N(bank, 'capital_label')}</dt><dd>${F(data.capital)}</dd></dl></article>`;
+  }).join('');
+}
+
+const chartOptions = () => ({
+  responsive: true,
+  maintainAspectRatio: false,
+  interaction: {mode: 'index', intersect: false},
+  plugins: {legend: {display: false}, tooltip: {filter: item => item.raw != null}},
+  scales: {
+    x: {grid: {display: false}, ticks: {color: C('--text-2')}},
+    y: {grid: {color: C('--grid')}, ticks: {color: C('--text-2'), callback: value => `${value}%`}}
+  }
+});
+
+function legends() {
+  const html = D.banks.map(bank => `<span><i class="dot" style="background:${COLOR(bank)}"></i>${N(bank, 'short')}</span>`).join('');
+  Q('legend1').innerHTML = html;
+  Q('legend2').innerHTML = html;
+}
+
+function eveChart() {
+  const keys = Object.keys(S);
+  charts.eve?.destroy();
+  charts.eve = new Chart(Q('eveChart'), {
+    type: 'bar',
+    data: {
+      labels: keys.map(key => S[key]),
+      datasets: D.banks.map(bank => ({
+        label: N(bank, 'short'), backgroundColor: COLOR(bank), borderRadius: 3, maxBarThickness: 15,
+        data: keys.map(key => bank.data[P].eve[key] == null ? null : +(bank.data[P].eve[key] / bank.data[P].capital * 100).toFixed(2))
+      }))
+    },
+    options: chartOptions()
+  });
+}
+
+function niiChart() {
+  const options = chartOptions();
+  options.scales.y.ticks.callback = value => value.toLocaleString();
+  charts.nii?.destroy();
+  charts.nii = new Chart(Q('niiChart'), {
+    type: 'bar',
+    data: {
+      labels: [S.up, S.down],
+      datasets: D.banks.map(bank => ({
+        label: N(bank, 'short'), backgroundColor: COLOR(bank), borderRadius: 3, maxBarThickness: 23,
+        data: ['up', 'down'].map(key => bank.data[P].nii[key] == null ? null : -bank.data[P].nii[key] / 100)
+      }))
+    },
+    options
+  });
+}
+
+function shock() {
+  const multiplier = +Q('mult').value;
+  Q('multLabel').textContent = `×${multiplier}`;
+  const scale = 35;
+  Q('shock').innerHTML = D.banks.map(bank => {
+    const value = bank.data[P].eve.up / bank.data[P].capital * 100 * multiplier;
+    const limit = bank.outlier_threshold_pct;
+    return `<div class="bar"><span>${N(bank, 'short')}</span><div class="track"><i style="width:${Math.min(value / scale * 100, 100)}%;background:${COLOR(bank)}"></i><b style="left:${limit / scale * 100}%"></b></div><span class="num">${PC(value, 1)}</span></div>`;
+  }).join('');
+}
+
+function notes() {
+  const rows = [[I.scope, 'scope'], [I.agg, 'aggregation'], [I.core, 'core_deposit']];
+  Q('notes').innerHTML = `<thead><tr><th></th>${D.banks.map(bank => `<th>${N(bank, 'short')}</th>`).join('')}</tr></thead><tbody>${rows.map(([label, key]) => `<tr><th>${label}</th>${D.banks.map(bank => `<td>${N(bank, key)}</td>`).join('')}</tr>`).join('')}<tr><th>${I.source}</th>${D.banks.map(bank => `<td><a href="${bank.source.url}" target="_blank" rel="noopener">${N(bank.source, 'doc')}</a> (PDF ${bank.source.pdf_page})</td>`).join('')}</tr></tbody>`;
+}
+
+function dataTable() {
+  const keys = Object.keys(S);
+  const detailHead = T === 'all' ? `${keys.map(key => `<th>ΔEVE ${S[key]}</th>`).join('')}<th>ΔNII ↑</th><th>ΔNII ↓</th>` : '';
+  Q('dataTable').innerHTML = `<thead><tr><th>${I.bank}</th><th>${I.date}</th>${detailHead}<th>ΔEVE max</th><th>${I.capital}</th><th>ratio</th><th>${I.utilization}</th><th>${I.coverage}</th></tr></thead><tbody>${D.banks.flatMap(bank => [...D.periods].reverse().map(period => {
+    const data = bank.data[period];
+    const coverage = keys.filter(key => data.eve[key] != null).length;
+    const detailCells = T === 'all' ? `${keys.map(key => `<td class="num">${F(data.eve[key])}</td>`).join('')}<td class="num">${F(data.nii.up)}</td><td class="num">${F(data.nii.down)}</td>` : '';
+    return `<tr><td>${N(bank, 'short')}</td><td>${PD(period)}</td>${detailCells}<td class="num">${F(data.eve.max)}</td><td class="num">${F(data.capital)}</td><td class="num">${PC(ratio(bank, period))}</td><td class="num">${PC(utilization(bank, period), 1)}</td><td class="num">${coverage}/6</td></tr>`;
+  })).join('')}</tbody>`;
+}
+
+function csv() {
+  const keys = Object.keys(S);
+  const banks = D.banks.filter(bank => selected.size === 0 || selected.has(bank.id));
+  const header = ['bank', 'date', ...keys.map(key => `eve_${key}`), 'eve_max', 'nii_up', 'nii_down', 'capital', 'capital_basis', 'outlier_threshold_pct', 'source_url', 'pdf_page'];
+  const rows = banks.map(bank => {
+    const data = bank.data[P];
+    return [N(bank, 'name'), P, ...keys.map(key => data.eve[key]), data.eve.max, data.nii.up, data.nii.down, data.capital, bank.capital_basis, bank.outlier_threshold_pct, bank.source.url, bank.source.pdf_page];
+  });
+  const escape = value => value == null ? '' : `"${String(value).replaceAll('"', '""')}"`;
+  const blob = new Blob(['\ufeff' + [header, ...rows].map(row => row.map(escape).join(',')).join('\n')], {type: 'text/csv;charset=utf-8'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `jp-bank-irrbb-${P}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function render() {
+  controls();
+  analytics();
+  tiles();
+  legends();
+  eveChart();
+  niiChart();
+  shock();
+  notes();
+  dataTable();
+}
+
+fetch((J ? '../' : '') + 'data/irrbb.json')
+  .then(response => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  })
+  .then(data => {
+    D = data;
+    P = data.periods.at(-1);
+    labels();
+    render();
+    Q('periodSeg').onclick = event => {
+      if (!event.target.dataset.period) return;
+      P = event.target.dataset.period;
+      render();
+    };
+    Q('groupSeg').onclick = event => {
+      if (!event.target.dataset.group) return;
+      G = event.target.dataset.group;
+      controls();
+      analytics();
+    };
+    Q('picker').onchange = event => {
+      const id = event.target.value;
+      if (event.target.checked) {
+        if (selected.size >= 3) {
+          event.target.checked = false;
+          Q('pickHelp').textContent = I.pickLimit;
+          return;
+        }
+        selected.add(id);
+      } else {
+        selected.delete(id);
+      }
+      Q('pickHelp').textContent = I.pickHelp;
+      render();
+    };
+    Q('mult').oninput = shock;
+    Q('csvBtn').onclick = csv;
+    Q('tableSeg').onclick = event => {
+      if (!event.target.dataset.tableView) return;
+      T = event.target.dataset.tableView;
+      controls();
+      dataTable();
+    };
+    matchMedia('(prefers-color-scheme:dark)').onchange = render;
+  })
+  .catch(error => {
+    console.error('IRRBB data load failed', error);
+    Q('tiles').innerHTML = `<p class="load-error" role="alert">${I.error}</p>`;
+  });
