@@ -1,87 +1,436 @@
 {
-  "description": "日本の銀行の IRRBB1（銀行勘定の金利リスク）開示値。単位: 百万円。ΔEVE・ΔNIIは開示の符号どおり（プラス = 経済価値/金利収益の減少）。",
-  "unit": "百万円",
-  "periods": ["2025-03", "2026-03"],
-  "scenarios": ["up", "down", "steepener", "flattener", "short_up", "short_down"],
+  "description": "IRRBB1 disclosures; JPY million; positive means a decrease.",
+  "unit": "JPY million",
+  "periods": [
+    "2025-03",
+    "2026-03"
+  ],
+  "scenarios": [
+    "up",
+    "down",
+    "steepener",
+    "flattener",
+    "short_up",
+    "short_down"
+  ],
   "banks": [
     {
       "id": "mufg",
+      "group": "mega",
       "name": "三菱UFJフィナンシャル・グループ",
+      "name_en": "Mitsubishi UFJ Financial Group",
       "short": "MUFG",
-      "sec_code": "8306",
+      "short_en": "MUFG",
       "scope": "三菱UFJ銀行連結＋三菱UFJ信託銀行連結",
+      "scope_en": "MUFG Bank consolidated plus Mitsubishi UFJ Trust consolidated",
+      "capital_basis": "tier1",
+      "outlier_threshold_pct": 15,
       "capital_label": "Tier1資本",
-      "aggregation": "各行内で異通貨間の相関を加味し、2行を単純合算",
-      "core_deposit": "流動性預金の平均金利改定満期 1.7年（MUFG銀行）、最長10年",
+      "capital_label_en": "Tier 1 capital",
+      "aggregation": "行内で通貨相関を反映後、2行を合算",
+      "aggregation_en": "Currency correlations within each bank; two banks then summed.",
+      "core_deposit": "平均1.7年（MUFG銀行）、最長10年",
+      "core_deposit_en": "Average 1.7 years at MUFG Bank; maximum 10 years.",
       "source": {
-        "doc": "ディスクロージャー誌2026 バーゼルⅢ関連データ（連結）",
+        "doc": "ディスクロージャー誌2026 バーゼルⅢ関連データ",
+        "doc_en": "2026 Basel III disclosure",
         "url": "https://www.mufg.jp/dam/ir/report/disclosure/pdf/202603/2026-data13_ja.pdf",
         "pdf_page": 83
       },
       "data": {
         "2026-03": {
-          "eve": {"up": 1214544, "down": 223700, "steepener": 727910, "flattener": 52094, "short_up": 410336, "short_down": 210221, "max": 1214544},
-          "nii": {"up": -244287, "down": 573672, "max": 573672},
-          "tier1": 17984017
+          "eve": {
+            "up": 1214544,
+            "down": 223700,
+            "steepener": 727910,
+            "flattener": 52094,
+            "short_up": 410336,
+            "short_down": 210221,
+            "max": 1214544
+          },
+          "nii": {
+            "up": -244287,
+            "down": 573672,
+            "max": 573672
+          },
+          "capital": 17984017
         },
         "2025-03": {
-          "eve": {"up": 1138822, "down": 637238, "steepener": 460849, "flattener": 369911, "short_up": 552850, "short_down": 414334, "max": 1138822},
-          "nii": {"up": -342816, "down": 594558, "max": 594558},
-          "tier1": 17804876
+          "eve": {
+            "up": 1138822,
+            "down": 637238,
+            "steepener": 460849,
+            "flattener": 369911,
+            "short_up": 552850,
+            "short_down": 414334,
+            "max": 1138822
+          },
+          "nii": {
+            "up": -342816,
+            "down": 594558,
+            "max": 594558
+          },
+          "capital": 17804876
         }
       }
     },
     {
       "id": "smfg",
+      "group": "mega",
       "name": "三井住友フィナンシャルグループ",
+      "name_en": "Sumitomo Mitsui Financial Group",
       "short": "SMFG",
-      "sec_code": "8316",
+      "short_en": "SMFG",
       "scope": "SMBC連結対象の子銀行",
+      "scope_en": "SMBC consolidated subsidiary banks",
+      "capital_basis": "tier1",
+      "outlier_threshold_pct": 15,
       "capital_label": "Tier1資本",
-      "aggregation": "ΔEVEは全通貨について通貨ごとの減少額を単純合算",
-      "core_deposit": "流動性預金全体の平均満期 1.3年、コア預金は最長10年",
+      "capital_label_en": "Tier 1 capital",
+      "aggregation": "通貨ごとの減少額を単純合算",
+      "aggregation_en": "Decreases summed across currencies.",
+      "core_deposit": "平均1.3年、最長10年",
+      "core_deposit_en": "Average 1.3 years; maximum 10 years.",
       "source": {
-        "doc": "ディスクロージャー誌2026 バーゼルⅢに関する事項（SMFG連結）",
+        "doc": "ディスクロージャー誌2026（SMFG連結）",
+        "doc_en": "2026 disclosure (SMFG consolidated)",
         "url": "https://www.smfg.co.jp/investor/financial/disclosure/fy2025_f02_pdf/fy2025_f02_28.pdf",
         "pdf_page": 64
       },
       "data": {
         "2026-03": {
-          "eve": {"up": 680595, "down": 9059, "steepener": 188008, "flattener": 165783, "short_up": 406165, "short_down": 13833, "max": 680595},
-          "nii": {"up": -295774, "down": 370879, "max": 370879},
-          "tier1": 14655855
+          "eve": {
+            "up": 680595,
+            "down": 9059,
+            "steepener": 188008,
+            "flattener": 165783,
+            "short_up": 406165,
+            "short_down": 13833,
+            "max": 680595
+          },
+          "nii": {
+            "up": -295774,
+            "down": 370879,
+            "max": 370879
+          },
+          "capital": 14655855
         },
         "2025-03": {
-          "eve": {"up": 378348, "down": 107358, "steepener": 19198, "flattener": 281367, "short_up": 342405, "short_down": 11485, "max": 378348},
-          "nii": {"up": -251515, "down": 378580, "max": 378580},
-          "tier1": 13258816
+          "eve": {
+            "up": 378348,
+            "down": 107358,
+            "steepener": 19198,
+            "flattener": 281367,
+            "short_up": 342405,
+            "short_down": 11485,
+            "max": 378348
+          },
+          "nii": {
+            "up": -251515,
+            "down": 378580,
+            "max": 378580
+          },
+          "capital": 13258816
         }
       }
     },
     {
       "id": "mizuho",
+      "group": "mega",
       "name": "みずほフィナンシャルグループ",
+      "name_en": "Mizuho Financial Group",
       "short": "みずほ",
-      "sec_code": "8411",
+      "short_en": "Mizuho",
       "scope": "みずほFG連結",
+      "scope_en": "Mizuho FG consolidated",
+      "capital_basis": "tier1",
+      "outlier_threshold_pct": 15,
       "capital_label": "Tier1資本",
-      "aggregation": "ΔEVEは主要通貨間の相関を推定する内部モデルで集計",
-      "core_deposit": "平均金利改定満期 円預金1.2年・ドル預金0.4年、最長 円10年・ドル5年",
+      "capital_label_en": "Tier 1 capital",
+      "aggregation": "主要通貨間の相関を内部モデルで反映",
+      "aggregation_en": "Internal model for major-currency correlations.",
+      "core_deposit": "平均：円1.2年・ドル0.4年、最長：円10年・ドル5年",
+      "core_deposit_en": "Average: JPY 1.2y, USD 0.4y; maximum: JPY 10y, USD 5y.",
       "source": {
-        "doc": "統合報告書（ディスクロージャー誌）2026 資料編",
+        "doc": "統合報告書2026 資料編",
+        "doc_en": "Integrated Report 2026 data section",
         "url": "https://www.mizuho-fg.co.jp/investors/disclosure/pdf/data26d_shiryo_all.pdf",
         "pdf_page": 312
       },
       "data": {
         "2026-03": {
-          "eve": {"up": 612746, "down": 77325, "steepener": 439003, "flattener": 154835, "short_up": 313127, "short_down": 136666, "max": 612746},
-          "nii": {"up": -531108, "down": 606015, "max": 606015},
-          "tier1": 12733566
+          "eve": {
+            "up": 612746,
+            "down": 77325,
+            "steepener": 439003,
+            "flattener": 154835,
+            "short_up": 313127,
+            "short_down": 136666,
+            "max": 612746
+          },
+          "nii": {
+            "up": -531108,
+            "down": 606015,
+            "max": 606015
+          },
+          "capital": 12733566
         },
         "2025-03": {
-          "eve": {"up": 699939, "down": 0, "steepener": 304076, "flattener": 210239, "short_up": 362982, "short_down": 109923, "max": 699939},
-          "nii": {"up": -469513, "down": 725918, "max": 725918},
-          "tier1": 11248242
+          "eve": {
+            "up": 699939,
+            "down": 0,
+            "steepener": 304076,
+            "flattener": 210239,
+            "short_up": 362982,
+            "short_down": 109923,
+            "max": 699939
+          },
+          "nii": {
+            "up": -469513,
+            "down": 725918,
+            "max": 725918
+          },
+          "capital": 11248242
+        }
+      }
+    },
+    {
+      "id": "shizuoka",
+      "group": "regional",
+      "name": "しずおかフィナンシャルグループ",
+      "name_en": "Shizuoka Financial Group",
+      "short": "しずおかFG",
+      "short_en": "Shizuoka FG",
+      "scope": "しずおかFG連結",
+      "scope_en": "Shizuoka FG consolidated",
+      "capital_basis": "tier1",
+      "outlier_threshold_pct": 15,
+      "capital_label": "Tier1資本",
+      "capital_label_en": "Tier 1 capital",
+      "aggregation": "連結表。通貨集計の詳細は表に記載なし",
+      "aggregation_en": "Consolidated table; currency aggregation not stated in the table.",
+      "core_deposit": "2019年度末から内部モデル。平均・最長は表に記載なし",
+      "core_deposit_en": "Internal model since FY2019; maturities not stated in the table.",
+      "source": {
+        "doc": "統合報告書2026 別冊",
+        "doc_en": "Integrated Report 2026 appendix",
+        "url": "https://www.shizuoka-fg.co.jp/pdf/ir/2026/shizuokafg_tougoureport_2026_appendix.pdf",
+        "pdf_page": 81
+      },
+      "data": {
+        "2026-03": {
+          "eve": {
+            "up": 40838,
+            "down": 73441,
+            "steepener": 24249,
+            "flattener": 23714,
+            "short_up": 12307,
+            "short_down": 9697,
+            "max": 73441
+          },
+          "nii": {
+            "up": 12310,
+            "down": 6092,
+            "max": 12310
+          },
+          "capital": 1081560
+        },
+        "2025-03": {
+          "eve": {
+            "up": 32232,
+            "down": 67716,
+            "steepener": 8161,
+            "flattener": 21527,
+            "short_up": 13124,
+            "short_down": 11226,
+            "max": 67716
+          },
+          "nii": {
+            "up": 9835,
+            "down": 4627,
+            "max": 9835
+          },
+          "capital": 991233
+        }
+      }
+    },
+    {
+      "id": "joyo",
+      "group": "regional",
+      "name": "常陽銀行（めぶきFG）",
+      "name_en": "Joyo Bank (Mebuki FG)",
+      "short": "常陽",
+      "short_en": "Joyo",
+      "scope": "常陽銀行連結",
+      "scope_en": "Joyo Bank consolidated",
+      "capital_basis": "domestic",
+      "outlier_threshold_pct": 20,
+      "capital_label": "自己資本の額",
+      "capital_label_en": "Regulatory capital",
+      "aggregation": "IRRBB1表に通貨集計方法の記載なし。未開示シナリオは未取得",
+      "aggregation_en": "Currency aggregation is not stated in IRRBB1; undisclosed scenarios are unavailable.",
+      "core_deposit": "平均・最長満期はIRRBB1表に記載なし",
+      "core_deposit_en": "Maturities not stated in the IRRBB1 table.",
+      "source": {
+        "doc": "めぶきFG ディスクロージャー誌2026（常陽銀行）",
+        "doc_en": "Mebuki 2026 disclosure (Joyo Bank)",
+        "url": "https://www.mebuki-fg.co.jp/shareholder/pdf/ir_library/disclosure/2026_siryo.pdf",
+        "pdf_page": 146
+      },
+      "data": {
+        "2026-03": {
+          "eve": {
+            "up": 18109,
+            "down": 8637,
+            "steepener": 39378,
+            "flattener": null,
+            "short_up": null,
+            "short_down": null,
+            "max": 39378
+          },
+          "nii": {
+            "up": 45349,
+            "down": null,
+            "max": 45349
+          },
+          "capital": 536610
+        },
+        "2025-03": {
+          "eve": {
+            "up": 16580,
+            "down": 10906,
+            "steepener": 32274,
+            "flattener": null,
+            "short_up": null,
+            "short_down": null,
+            "max": 32274
+          },
+          "nii": {
+            "up": 50729,
+            "down": null,
+            "max": 50729
+          },
+          "capital": 510322
+        }
+      }
+    },
+    {
+      "id": "ashikaga",
+      "group": "regional",
+      "name": "足利銀行（めぶきFG）",
+      "name_en": "Ashikaga Bank (Mebuki FG)",
+      "short": "足利",
+      "short_en": "Ashikaga",
+      "scope": "足利銀行連結",
+      "scope_en": "Ashikaga Bank consolidated",
+      "capital_basis": "domestic",
+      "outlier_threshold_pct": 20,
+      "capital_label": "自己資本の額",
+      "capital_label_en": "Regulatory capital",
+      "aggregation": "IRRBB1表に通貨集計方法の記載なし。未開示シナリオは未取得",
+      "aggregation_en": "Currency aggregation is not stated in IRRBB1; undisclosed scenarios are unavailable.",
+      "core_deposit": "平均・最長満期はIRRBB1表に記載なし",
+      "core_deposit_en": "Maturities not stated in the IRRBB1 table.",
+      "source": {
+        "doc": "めぶきFG ディスクロージャー誌2026（足利銀行）",
+        "doc_en": "Mebuki 2026 disclosure (Ashikaga Bank)",
+        "url": "https://www.mebuki-fg.co.jp/shareholder/pdf/ir_library/disclosure/2026_siryo.pdf",
+        "pdf_page": 223
+      },
+      "data": {
+        "2026-03": {
+          "eve": {
+            "up": 12268,
+            "down": 19672,
+            "steepener": 17887,
+            "flattener": null,
+            "short_up": null,
+            "short_down": null,
+            "max": 19672
+          },
+          "nii": {
+            "up": 23902,
+            "down": 0,
+            "max": 23902
+          },
+          "capital": 344062
+        },
+        "2025-03": {
+          "eve": {
+            "up": 17407,
+            "down": 20362,
+            "steepener": 20432,
+            "flattener": null,
+            "short_up": null,
+            "short_down": null,
+            "max": 20432
+          },
+          "nii": {
+            "up": 23589,
+            "down": 3720,
+            "max": 23589
+          },
+          "capital": 326857
+        }
+      }
+    },
+    {
+      "id": "gogin",
+      "group": "regional",
+      "name": "山陰合同銀行",
+      "name_en": "The San-in Godo Bank",
+      "short": "ごうぎん",
+      "short_en": "San-in Godo",
+      "scope": "山陰合同銀行連結",
+      "scope_en": "San-in Godo Bank consolidated",
+      "capital_basis": "domestic",
+      "outlier_threshold_pct": 20,
+      "capital_label": "自己資本の額",
+      "capital_label_en": "Regulatory capital",
+      "aggregation": "IRRBB1表に通貨集計方法の記載なし。未開示シナリオは未取得",
+      "aggregation_en": "Currency aggregation is not stated in IRRBB1; undisclosed scenarios are unavailable.",
+      "core_deposit": "平均・最長満期はIRRBB1表に記載なし",
+      "core_deposit_en": "Maturities not stated in the IRRBB1 table.",
+      "source": {
+        "doc": "統合報告書2026 資料編",
+        "doc_en": "Integrated Report 2026 data section",
+        "url": "https://ssl4.eir-parts.net/doc/8381/ir_material_for_fiscal_ym/209047/00.pdf",
+        "pdf_page": 134
+      },
+      "data": {
+        "2026-03": {
+          "eve": {
+            "up": 24380,
+            "down": 27182,
+            "steepener": 0,
+            "flattener": null,
+            "short_up": null,
+            "short_down": null,
+            "max": 27182
+          },
+          "nii": {
+            "up": 0,
+            "down": 18790,
+            "max": 18790
+          },
+          "capital": 378651
+        },
+        "2025-03": {
+          "eve": {
+            "up": 18157,
+            "down": 28872,
+            "steepener": 21,
+            "flattener": null,
+            "short_up": null,
+            "short_down": null,
+            "max": 28872
+          },
+          "nii": {
+            "up": 462,
+            "down": 7625,
+            "max": 7625
+          },
+          "capital": 371304
         }
       }
     }
