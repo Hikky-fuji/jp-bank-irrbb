@@ -51,7 +51,35 @@ const I = {
     source: 'Source', scope: 'Scope', agg: 'Currency aggregation', core: 'Core-deposit assumption',
     bank: 'Bank', date: 'Date', capital: 'Capital', basis: 'Capital basis', coverage: 'Scenario coverage',
     utilization: 'Threshold use', threshold: 'threshold', mult: 'Multiplier', csv: 'Download selected CSV',
-    scenario: 'Scenario', error: 'Data could not be loaded. Please reload the page.'
+    scenario: 'Scenario', error: 'Data could not be loaded. Please reload the page.',
+    moves: 'Which rate moves hurt each bank',
+    movesSub: 'Disclosed losses as a percentage of the applicable capital basis. Darker cells mean larger losses; the outlined cell is each bank’s worst scenario.',
+    movesNote: 'Disclosures report losses only: 0 means no loss, not the size of any gain. “—” means the scenario is not disclosed (domestic-standard banks disclose three EVE scenarios). Shapes show the shock: the dashed line is today’s curve, short end on the left.',
+    eveGroup: 'Economic value (ΔEVE)', niiGroup: 'Earnings, 12 months (ΔNII)', niiUp: 'Rates up', niiDown: 'Rates down',
+    view: 'Positioning and the rate view it implies',
+    viewSub: 'Reads which direction each balance sheet is exposed to by comparing losses in opposite scenarios.',
+    viewPick: 'Bank',
+    lossRank: 'Losses by scenario', tiltTitle: 'Which way the exposure leans',
+    fact: (scenario, value) => `Disclosed fact: the largest economic-value loss is under <strong>${scenario}</strong> (${value} of capital).`,
+    tiltNames: {level: 'Parallel', curve: 'Curve shape', short: 'Short end'},
+    tiltEnds: {level: ['Hurt by falling rates', 'Hurt by rising rates'], curve: ['Hurt by flattening', 'Hurt by steepening'], short: ['Hurt by short-rate cuts', 'Hurt by short-rate hikes']},
+    tiltState: {first: 'Leans one way', second: 'Leans one way', both: 'Losses on both sides', small: 'Small sensitivity', na: 'Not disclosed'},
+    inference: 'Rate view implied by the position', inferenceChip: 'Site inference',
+    viewText: {
+      level_long: 'Losses are larger when rates rise: assets reprice later than liabilities (longer asset duration). The position reads as positioned for rates <strong>not rising much</strong>.',
+      level_short: 'Losses are larger when rates fall: the balance sheet is short duration. The position reads as prepared for <strong>rising rates</strong>.',
+      level_both: 'Losses in rising and falling parallel shocks are similar, so the position does not lean strongly in either parallel direction.',
+      curve_long_end: 'Steepening hurts far more than flattening: exposure sits in the long end (fixed-rate bonds, mortgages). The position reads as positioned for <strong>long-term rates staying contained</strong>.',
+      curve_short_end: 'Flattening hurts more than steepening: exposure sits in short-rate rises and long-rate falls.',
+      short_up: 'Short-rate hikes hurt more than cuts in economic value.',
+      short_down: 'Short-rate cuts hurt more than hikes: the position reads as prepared for <strong>short rates staying high or rising</strong>.',
+      nii_rise: '12-month earnings lose when rates fall and do not lose when rates rise: <strong>higher rates help earnings</strong>.',
+      nii_fall: '12-month earnings lose more when rates rise than when they fall.',
+      offset: 'Economic value is hurt by rising rates while earnings benefit from them: the two measures offset each other.',
+      none: 'The disclosed scenarios do not show a clear lean.'
+    },
+    inferenceNote: 'This is inferred from the disclosed position, not management’s stated outlook. Positions also reflect deposit structure, hedges, client flows and regulatory assumptions such as core-deposit modeling. Curve and short-end reads need all six scenarios.',
+    shape: {up: 'All tenors up', down: 'All tenors down', steepener: 'Short down, long up', flattener: 'Short up, long down', short_up: 'Short end up', short_down: 'Short end down'}
   },
   ja: {
     title: '日本の銀行 金利リスク・ダッシュボード',
@@ -100,7 +128,35 @@ const I = {
     source: '出典', scope: '計測対象', agg: '通貨の集計方法', core: 'コア預金の前提',
     bank: '銀行', date: '基準日', capital: '資本', basis: '資本基準', coverage: 'シナリオ開示',
     utilization: '基準利用率', threshold: '基準', mult: '倍率', csv: '選択中をCSV出力',
-    scenario: 'シナリオ', error: 'データを読み込めませんでした。ページを再読み込みしてください。'
+    scenario: 'シナリオ', error: 'データを読み込めませんでした。ページを再読み込みしてください。',
+    moves: 'どの金利変化で損失が出るか',
+    movesSub: '開示された損失額を、各行に適用される資本分母で割った比率。色が濃いほど損失が大きく、枠付きのセルが各行で最大の損失シナリオです。',
+    movesNote: '開示は損失のみです。0は「損失なし」で、利益の大きさは分かりません。「—」は未開示（国内基準行はΔEVEを3シナリオのみ開示）。図形はショックの形で、点線が現在のカーブ、左が短期・右が長期です。',
+    eveGroup: '経済価値（ΔEVE）', niiGroup: '12か月の収益（ΔNII）', niiUp: '金利上昇', niiDown: '金利低下',
+    view: 'ポジションと、そこから読める金利観',
+    viewSub: '逆向きのシナリオ同士で損失を比べ、各行のバランスシートがどちらの金利変化に弱いかを読み取ります。',
+    viewPick: '銀行',
+    lossRank: 'シナリオ別の損失', tiltTitle: 'どちら向きに弱いか',
+    fact: (scenario, value) => `開示事実：経済価値の損失が最大になるのは<strong>${scenario}</strong>（資本比 ${value}）。`,
+    tiltNames: {level: 'パラレル', curve: 'カーブの形', short: '短期金利'},
+    tiltEnds: {level: ['金利低下に弱い', '金利上昇に弱い'], curve: ['フラット化に弱い', 'スティープ化に弱い'], short: ['短期金利低下に弱い', '短期金利上昇に弱い']},
+    tiltState: {first: '片方向に偏り', second: '片方向に偏り', both: '両方向で損失', small: '感応度が小さい', na: '未開示'},
+    inference: 'ポジションが示唆する金利観', inferenceChip: '当サイトの推論',
+    viewText: {
+      level_long: '金利上昇時の損失の方が大きい。資産の金利更改が負債より遅い（資産のデュレーションが長い）形で、<strong>金利が大きくは上がらない</strong>側に張ったポジションと読めます。',
+      level_short: '金利低下時の損失の方が大きい。デュレーションが短い形で、<strong>金利上昇に備えた</strong>ポジションと読めます。',
+      level_both: '上昇・低下どちらのパラレルでも損失が近く、パラレル方向への偏りは小さいです。',
+      curve_long_end: 'フラット化よりスティープ化で損失が大きい。長期ゾーン（固定金利の債券・住宅ローンなど）にリスクがあり、<strong>長期金利が抑えられる</strong>側に張ったポジションと読めます。',
+      curve_short_end: 'スティープ化よりフラット化で損失が大きい。短期金利の上昇と長期金利の低下に弱い形です。',
+      short_up: '経済価値では、短期金利の低下より上昇に弱い形です。',
+      short_down: '短期金利の低下時の損失の方が大きい。<strong>短期金利が高止まり・上昇する</strong>前提に備えたポジションと読めます。',
+      nii_rise: '12か月の収益は金利低下で減益、金利上昇では減益にならない。<strong>利上げは収益面でプラス</strong>に働きます。',
+      nii_fall: '12か月の収益は、金利低下より金利上昇の方が減益幅が大きいです。',
+      offset: '経済価値は金利上昇に弱い一方、収益は金利上昇で有利。両者でリスクを相殺し合う構造です。',
+      none: '開示シナリオからは、はっきりした偏りは読み取れません。'
+    },
+    inferenceNote: 'これは開示されたポジションからの推論で、経営陣が示した金利見通しではありません。ポジションは預貸構造、ヘッジ、顧客取引、コア預金などの規制上の前提でも決まります。カーブと短期金利の判定には6シナリオすべての開示が必要です。',
+    shape: {up: '全年限が上昇', down: '全年限が低下', steepener: '短期↓ 長期↑', flattener: '短期↑ 長期↓', short_up: '短期が上昇', short_down: '短期が低下'}
   }
 }[L];
 
@@ -118,6 +174,7 @@ let P;
 let G = 'all';
 let T = 'summary';
 let NB = 'mufg';
+let VB = null;
 let charts = {};
 const selected = new Set(['mufg', 'smfg', 'mizuho']);
 const DEFAULT_SELECTED = ['mufg', 'smfg', 'mizuho'];
@@ -139,6 +196,18 @@ const COLOR = bank => selected.has(bank.id)
 const ratio = (bank, period) => bank.data[period].eve.max / bank.data[period].capital * 100;
 const utilization = (bank, period) => ratio(bank, period) / bank.outlier_threshold_pct * 100;
 const otherPeriod = () => D.periods.find(period => period !== P);
+const SHAPE = {up: [1, 1], down: [-1, -1], steepener: [-0.65, 0.9], flattener: [0.8, -0.6], short_up: [1, 0], short_down: [-1, 0]};
+const HEAT_MAX = 8;
+const heatBg = pct => pct ? `color-mix(in srgb, var(--heat) ${Math.round(Math.min(pct / HEAT_MAX, 1) * 62) + 8}%, var(--surface))` : 'transparent';
+// 監督ショックの形（満期 t の変化 = 短期成分 e^(-t/4) と長期成分 1-e^(-t/4) の合成）
+const glyph = key => {
+  const [a, b] = SHAPE[key];
+  const points = [...Array(11)].map((_, i) => {
+    const decay = Math.exp(-i * 2 / 4);
+    return `${2 + i * 3.6},${(10 - (a * decay + b * (1 - decay)) * 7).toFixed(1)}`;
+  }).join(' ');
+  return `<svg class="curve-glyph" viewBox="0 0 40 20" aria-hidden="true"><line class="base" x1="2" y1="10" x2="38" y2="10"/><polyline points="${points}"/></svg>`;
+};
 const icon = path => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 
 function readState(data) {
@@ -182,6 +251,12 @@ function labels() {
     ['notesTitle', I.notes, 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20m0-6v-4m0-4h.01'],
     ['dataTitle', I.data, 'M4 5h16M4 12h16M4 19h16']
   ].forEach(([id, text, path]) => Q(id).innerHTML = icon(path) + text);
+  Q('movesTitle').innerHTML = icon('M3 12c3-6 6-6 9 0s6 6 9 0') + I.moves;
+  Q('viewTitle').innerHTML = icon('M12 3v18M3 12h18M7 7l10 10') + I.view;
+  Q('movesSub').textContent = I.movesSub;
+  Q('movesNote').textContent = I.movesNote;
+  Q('viewSub').textContent = I.viewSub;
+  Q('viewPickLabel').textContent = I.viewPick;
   Q('rankSub').textContent = I.ranks;
   Q('eveSub').textContent = I.eves;
   Q('shockSub').textContent = I.shocks;
@@ -373,6 +448,37 @@ function shock() {
   }).join('');
 }
 
+function moves() {
+  const keys = Object.keys(S);
+  const cell = (pct, title, worst = false) => pct == null
+    ? `<td class="cell na" title="${title}">—</td>`
+    : `<td class="cell${pct === 0 ? ' zero' : ''}${worst ? ' worst' : ''}" title="${title}" style="background:${heatBg(pct)}">${pct === 0 ? '0' : PC(pct, 1)}</td>`;
+  Q('movesTable').innerHTML = `<thead><tr><th rowspan="2">${I.bank}</th><th class="grp" colspan="6">${I.eveGroup}</th><th class="grp" colspan="2">${I.niiGroup}</th></tr><tr>${keys.map(key => `<th class="sc" title="${I.shape[key]}">${glyph(key)}${S[key]}</th>`).join('')}<th class="sc">${glyph('up')}${I.niiUp}</th><th class="sc">${glyph('down')}${I.niiDown}</th></tr></thead><tbody>${D.banks.map(bank => {
+    const p = RateModel.profile(bank.data[P]);
+    const who = N(bank, 'short');
+    return `<tr><th class="bank-cell"><span><i class="dot" style="background:${COLOR(bank)}"></i>${who}</span></th>${keys.map(key => cell(p.loss[key], `${who} · ΔEVE ${S[key]}`, key === p.worst)).join('')}${cell(p.niiLoss.up, `${who} · ΔNII ${I.niiUp}`)}${cell(p.niiLoss.down, `${who} · ΔNII ${I.niiDown}`)}</tr>`;
+  }).join('')}</tbody>`;
+}
+
+function view() {
+  if (!D.banks.some(bank => bank.id === VB)) VB = [...selected][0] || D.banks[0].id;
+  Q('viewBank').innerHTML = D.banks.map(bank => `<option value="${bank.id}" ${bank.id === VB ? 'selected' : ''}>${N(bank, 'name')}</option>`).join('');
+  const bank = D.banks.find(item => item.id === VB);
+  const p = RateModel.profile(bank.data[P]);
+  const top = Math.max(1, ...p.ranked.map(key => p.loss[key]));
+  const lossRows = p.ranked.map(key => `<div class="loss-row"><span>${S[key]}</span><div class="track" title="${I.shape[key]}"><i style="width:${p.loss[key] / top * 100}%"></i></div><span class="num">${PC(p.loss[key], 1)}</span></div>`).join('');
+  const tilts = Object.entries(p.tilts).map(([name, tilt]) => {
+    const [low, high] = I.tiltEnds[name];
+    const state = tilt.state === 'first' ? high : tilt.state === 'second' ? low : I.tiltState[tilt.state];
+    const marker = tilt.state === 'na' ? '' : `<b style="left:${((tilt.tilt + 1) / 2 * 100).toFixed(1)}%"></b>`;
+    return `<div class="tilt${tilt.state === 'na' ? ' na' : ''}"><div class="tilt-head"><strong>${I.tiltNames[name]}</strong><span>${state}</span></div><div class="tilt-track" role="img" aria-label="${I.tiltNames[name]}: ${state}">${marker}</div><div class="tilt-ends"><span>← ${low}</span><span>${high} →</span></div></div>`;
+  }).join('');
+  const keys = RateModel.impliedView(p);
+  if (keys.includes('level_long') && keys.includes('nii_rise')) keys.push('offset');
+  if (!keys.some(key => !['level_both', 'nii_rise', 'nii_fall'].includes(key)) && !keys.includes('level_both')) keys.unshift('none');
+  Q('viewDetail').innerHTML = `<div class="panel"><h3>${I.lossRank}</h3><p class="fact">${I.fact(S[p.worst], PC(p.loss[p.worst], 2))}</p><div class="loss-list">${lossRows}</div></div><div class="panel"><h3>${I.tiltTitle}</h3>${tilts}</div><div class="inference"><h3>${I.inference} <span class="chip">${I.inferenceChip}</span></h3><ul>${keys.map(key => `<li>${I.viewText[key]}</li>`).join('')}</ul><p class="sub">${I.inferenceNote}</p></div>`;
+}
+
 function notes() {
   const rows = [[I.scope, 'scope'], [I.agg, 'aggregation'], [I.core, 'core_deposit']];
   Q('notes').innerHTML = `<thead><tr><th></th>${D.banks.map(bank => `<th>${N(bank, 'short')}</th>`).join('')}</tr></thead><tbody>${rows.map(([label, key]) => `<tr><th>${label}</th>${D.banks.map(bank => `<td>${N(bank, key)}</td>`).join('')}</tr>`).join('')}<tr><th>${I.source}</th>${D.banks.map(bank => `<td><a href="${bank.source.url}" target="_blank" rel="noopener">${N(bank.source, 'doc')}</a> (PDF ${bank.source.pdf_page})</td>`).join('')}</tr></tbody>`;
@@ -414,6 +520,8 @@ function render() {
   controls();
   analytics();
   tiles();
+  moves();
+  view();
   legends();
   eveChart();
   niiChart();
@@ -470,6 +578,10 @@ fetch((J ? '../' : '') + 'data/irrbb.json')
       T = event.target.dataset.tableView;
       controls();
       dataTable();
+    };
+    Q('viewBank').onchange = event => {
+      VB = event.target.value;
+      view();
     };
     Q('notesBank').onchange = event => {
       NB = event.target.value;
