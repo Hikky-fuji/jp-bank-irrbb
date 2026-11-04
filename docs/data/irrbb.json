@@ -495,6 +495,66 @@
       }
     },
     {
+      "id": "yokohama",
+      "group": "regional",
+      "name": "横浜フィナンシャルグループ",
+      "name_en": "Yokohama Financial Group",
+      "short": "横浜FG",
+      "short_en": "Yokohama FG",
+      "scope": "横浜FG連結（傘下銀行を含む全ての重要な金利感応資産・負債）",
+      "scope_en": "Yokohama FG consolidated, covering all material interest-rate-sensitive assets and liabilities",
+      "capital_basis": "tier1",
+      "outlier_threshold_pct": 15,
+      "capital_label": "Tier1資本",
+      "capital_label_en": "Tier 1 capital",
+      "aggregation": "異通貨間の分散・相殺効果なし。資産・負債の5%未満かつ重要性がない通貨は対象外",
+      "aggregation_en": "No cross-currency diversification or offset; immaterial currencies below 5% of assets or liabilities may be excluded.",
+      "core_deposit": "内部モデル。平均2.266年、最長10年",
+      "core_deposit_en": "Internal model: average 2.266 years, maximum 10 years.",
+      "source": {
+        "doc": "横浜FG 2026年版統合報告書 資料編",
+        "doc_en": "Yokohama FG 2026 integrated report, data section",
+        "url": "https://ssl4.eir-parts.net/doc/7186/ir_material_for_fiscal_ym7/209264/00.pdf",
+        "pdf_page": 135
+      },
+      "data": {
+        "2026-03": {
+          "eve": {
+            "up": 29917,
+            "down": 186096,
+            "steepener": 16417,
+            "flattener": 29343,
+            "short_up": 8622,
+            "short_down": 58236,
+            "max": 186096
+          },
+          "nii": {
+            "up": -46332,
+            "down": 58095,
+            "max": 58095
+          },
+          "capital": 1301260
+        },
+        "2025-03": {
+          "eve": {
+            "up": 31279,
+            "down": 170138,
+            "steepener": 17022,
+            "flattener": 17998,
+            "short_up": 6643,
+            "short_down": 60746,
+            "max": 170138
+          },
+          "nii": {
+            "up": -18122,
+            "down": 61215,
+            "max": 61215
+          },
+          "capital": 1209445
+        }
+      }
+    },
+    {
       "id": "chiba",
       "group": "regional",
       "name": "千葉銀行",
