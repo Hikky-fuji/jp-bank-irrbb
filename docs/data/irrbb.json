@@ -1,0 +1,89 @@
+{
+  "description": "日本のメガバンク3グループ IRRBB1（銀行勘定の金利リスク）開示値。単位: 百万円。ΔEVE・ΔNIIは開示の符号どおり（プラス = 経済価値/金利収益の減少）。",
+  "unit": "百万円",
+  "periods": ["2025-03", "2026-03"],
+  "scenarios": ["up", "down", "steepener", "flattener", "short_up", "short_down"],
+  "banks": [
+    {
+      "id": "mufg",
+      "name": "三菱UFJフィナンシャル・グループ",
+      "short": "MUFG",
+      "sec_code": "8306",
+      "scope": "三菱UFJ銀行連結＋三菱UFJ信託銀行連結",
+      "capital_label": "Tier1資本",
+      "aggregation": "各行内で異通貨間の相関を加味し、2行を単純合算",
+      "core_deposit": "流動性預金の平均金利改定満期 1.7年（MUFG銀行）、最長10年",
+      "source": {
+        "doc": "ディスクロージャー誌2026 バーゼルⅢ関連データ（連結）",
+        "url": "https://www.mufg.jp/dam/ir/report/disclosure/pdf/202603/2026-data13_ja.pdf",
+        "pdf_page": 83
+      },
+      "data": {
+        "2026-03": {
+          "eve": {"up": 1214544, "down": 223700, "steepener": 727910, "flattener": 52094, "short_up": 410336, "short_down": 210221, "max": 1214544},
+          "nii": {"up": -244287, "down": 573672, "max": 573672},
+          "tier1": 17984017
+        },
+        "2025-03": {
+          "eve": {"up": 1138822, "down": 637238, "steepener": 460849, "flattener": 369911, "short_up": 552850, "short_down": 414334, "max": 1138822},
+          "nii": {"up": -342816, "down": 594558, "max": 594558},
+          "tier1": 17804876
+        }
+      }
+    },
+    {
+      "id": "smfg",
+      "name": "三井住友フィナンシャルグループ",
+      "short": "SMFG",
+      "sec_code": "8316",
+      "scope": "SMBC連結対象の子銀行",
+      "capital_label": "Tier1資本",
+      "aggregation": "ΔEVEは全通貨について通貨ごとの減少額を単純合算",
+      "core_deposit": "流動性預金全体の平均満期 1.3年、コア預金は最長10年",
+      "source": {
+        "doc": "ディスクロージャー誌2026 バーゼルⅢに関する事項（SMFG連結）",
+        "url": "https://www.smfg.co.jp/investor/financial/disclosure/fy2025_f02_pdf/fy2025_f02_28.pdf",
+        "pdf_page": 64
+      },
+      "data": {
+        "2026-03": {
+          "eve": {"up": 680595, "down": 9059, "steepener": 188008, "flattener": 165783, "short_up": 406165, "short_down": 13833, "max": 680595},
+          "nii": {"up": -295774, "down": 370879, "max": 370879},
+          "tier1": 14655855
+        },
+        "2025-03": {
+          "eve": {"up": 378348, "down": 107358, "steepener": 19198, "flattener": 281367, "short_up": 342405, "short_down": 11485, "max": 378348},
+          "nii": {"up": -251515, "down": 378580, "max": 378580},
+          "tier1": 13258816
+        }
+      }
+    },
+    {
+      "id": "mizuho",
+      "name": "みずほフィナンシャルグループ",
+      "short": "みずほ",
+      "sec_code": "8411",
+      "scope": "みずほFG連結",
+      "capital_label": "Tier1資本",
+      "aggregation": "ΔEVEは主要通貨間の相関を推定する内部モデルで集計",
+      "core_deposit": "平均金利改定満期 円預金1.2年・ドル預金0.4年、最長 円10年・ドル5年",
+      "source": {
+        "doc": "統合報告書（ディスクロージャー誌）2026 資料編",
+        "url": "https://www.mizuho-fg.co.jp/investors/disclosure/pdf/data26d_shiryo_all.pdf",
+        "pdf_page": 312
+      },
+      "data": {
+        "2026-03": {
+          "eve": {"up": 612746, "down": 77325, "steepener": 439003, "flattener": 154835, "short_up": 313127, "short_down": 136666, "max": 612746},
+          "nii": {"up": -531108, "down": 606015, "max": 606015},
+          "tier1": 12733566
+        },
+        "2025-03": {
+          "eve": {"up": 699939, "down": 0, "steepener": 304076, "flattener": 210239, "short_up": 362982, "short_down": 109923, "max": 699939},
+          "nii": {"up": -469513, "down": 725918, "max": 725918},
+          "tier1": 11248242
+        }
+      }
+    }
+  ]
+}

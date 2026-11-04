@@ -1,0 +1,53 @@
+# メガバンク金利リスク・ダッシュボード（プロトタイプ）
+
+日本の3メガバンク（MUFG・SMFG・みずほ）が開示している **IRRBB1（銀行勘定の金利リスク）** を並べて比較する、静的なダッシュボードです。
+
+- ΔEVE ÷ Tier1（当局の重要性テスト基準は15%）を、規制の6シナリオ別・前年比で表示
+- 上方パラレルシフトの倍率を動かす、簡易的な金利ショック感応度（線形近似）
+- ΔNII（今後12か月の金利収益の変化）
+- 各行の計測前提の違い（集計方法、コア預金）と、出典PDFへのリンク
+
+## 構成
+
+```
+docs/                 GitHub Pages で公開する静的サイト
+  index.html          ダッシュボード（Chart.js）
+  data/irrbb.json     IRRBB1 の数値と出典（単位: 百万円）
+scripts/
+  extract_irrbb.py    開示PDFから IRRBB1 表を抽出する
+```
+
+## ローカルで見る
+
+```bash
+python3 -m http.server -d docs 8000
+# → http://localhost:8000
+```
+
+## データの更新
+
+1. 各社のディスクロージャー誌（バーゼルⅢ関連データ）のPDFを `pdfs/` に保存する
+   - MUFG: https://www.mufg.jp/ir/report/disclosure/index.html
+   - SMFG: https://www.smfg.co.jp/investor/financial/disclosure.html
+   - みずほ: https://www.mizuho-fg.co.jp/investors/disclosure/index.html （資料編）
+2. 抽出する
+
+   ```bash
+   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+   .venv/bin/python scripts/extract_irrbb.py pdfs/*.pdf > extracted.json
+   ```
+
+   1つのPDFに連結・単体・子銀行の表が複数入っているため、出力の `pdf_page` と `context` を見て、グループ連結の表を選びます。
+3. `docs/data/irrbb.json` に転記し、`eve_max_to_capital_pct` が開示本文の比率と一致することを確認します。
+
+## 注意
+
+- ΔEVEは各行の内部前提（コア預金の満期、通貨間の相関、期限前返済のモデル）に大きく依存します。横比較は目安です。
+- 感応度スライダーは線形近似です。コンベクシティや行動オプションは反映されず、米ドルのショック幅（+200bp）も区別していません。
+- 公開情報を整理した分析用プロトタイプであり、投資助言ではありません。
+
+## 今後の拡張案
+
+- 有価証券報告書（EDINET API）の「満期のある有価証券の償還予定額」から、有価証券ポートフォリオのデュレーションを推計する
+- その他有価証券の評価差額 ÷ 自己資本
+- 地銀への拡大（PDF抽出の自動化）

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メガバンク金利リスク</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f6f4;
+  --surface: #fcfcfb;
+  --border: #e3e2de;
+  --grid: #ecebe7;
+  --text: #0b0b0b;
+  --text-2: #52514e;
+  --muted: #7a7974;
+  --s1: #2a78d6; /* MUFG */
+  --s2: #eb6834; /* SMFG */
+  --s3: #1baf7a; /* みずほ */
+  --limit: #b3261e;
+  --up: #1c7c4a;
+  --down: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --border: #2f2f2d; --grid: #262624;
+    --text: #f0efec; --text-2: #c3c2b7; --muted: #8f8e88;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+    --limit: #f2817a; --up: #5cc48d; --down: #f2817a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --border: #2f2f2d; --grid: #262624;
+  --text: #f0efec; --text-2: #c3c2b7; --muted: #8f8e88;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+  --limit: #f2817a; --up: #5cc48d; --down: #f2817a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+}
+main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: .01em; }
+h2 { font-size: 18px; margin: 0 0 4px; }
+.lede { color: var(--text-2); margin: 0 0 24px; max-width: 760px; }
+.sub { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+section.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px; margin-bottom: 20px;
+}
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+.tile .who { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.tile .big { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 6px 0 0; line-height: 1.2; }
+.tile .big small { font-size: 14px; font-weight: 500; color: var(--text-2); margin-left: 4px; }
+.tile .delta { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+.meter { position: relative; height: 8px; background: var(--grid); border-radius: 4px; margin: 14px 0 6px; }
+.meter > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.meter > b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--limit); }
+.meter-cap { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.tile dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 12px 0 0; font-size: 13px; }
+.tile dt { color: var(--muted); }
+.tile dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 12px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--text-2); padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-box { position: relative; height: 340px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } .chart-box { height: 300px; } }
+.shock { display: grid; gap: 12px; margin-top: 8px; }
+.shock .bar { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 10px; font-size: 13px; }
+.shock .track { position: relative; height: 18px; background: var(--grid); border-radius: 4px; }
+.shock .track > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; transition: width .15s; }
+.shock .track > b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--limit); }
+.shock .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+input[type=range] { width: 100%; accent-color: var(--text); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { color: var(--text-2); font-weight: 600; white-space: nowrap; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+a { color: var(--s1); }
+footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
+.err { color: var(--limit); }
+</style>
+</head>
+<body>
+<main>
+  <h1>メガバンク金利リスク・ダッシュボード</h1>
+  <p class="lede">3メガバンクが開示しているIRRBB1（銀行勘定の金利リスク）を並べて比較します。ΔEVEは金利ショック時に経済価値がどれだけ減るか、ΔNIIは今後12か月の金利収益がどう変わるかを表します。</p>
+  <p class="sub" id="asof"></p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <div class="row">
+      <div>
+        <h2>シナリオ別 ΔEVE ÷ Tier1</h2>
+        <p class="sub" style="margin:0">規制の6つの金利ショックごとの経済価値減少。プラスが損失方向です。</p>
+      </div>
+      <div class="seg" id="periodSeg" role="group" aria-label="基準日"></div>
+    </div>
+    <div class="legend" id="legend1"></div>
+    <div class="chart-box"><canvas id="eveChart" aria-label="シナリオ別ΔEVE÷Tier1の棒グラフ"></canvas></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>金利ショックの感応度（概算）</h2>
+      <p class="sub">上方パラレルシフト（円は+100bp）の規制ショックを何倍にするかを動かすと、ΔEVE÷Tier1を線形に拡大します。赤線が当局の重要性テスト基準（15%）です。</p>
+      <label for="mult" class="sub" style="margin:0">ショック倍率: <strong id="multLabel"></strong></label>
+      <input type="range" id="mult" min="0.5" max="4" step="0.25" value="1">
+      <div class="shock" id="shock"></div>
+      <p class="note">線形近似なので、コンベクシティ、預金や期限前返済の行動オプション、通貨ごとのショック幅の違い（米ドルは+200bp）は反映されません。</p>
+    </section>
+
+    <section class="card">
+      <h2>ΔNII：12か月の金利収益の変化</h2>
+      <p class="sub">開示の符号を反転し、プラスを増益として表示しています（億円）。</p>
+      <div class="legend" id="legend2"></div>
+      <div class="chart-box" style="height:280px"><canvas id="niiChart" aria-label="ΔNIIの棒グラフ"></canvas></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>比較するときの注意点</h2>
+    <p class="sub">ΔEVEは各行の内部前提に強く依存するため、数字をそのまま横比較するのは危険です。</p>
+    <div class="table-wrap"><table id="notes"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>データ一覧</h2>
+    <p class="sub">単位: 億円（ΔEVEとΔNIIは開示の符号どおり。プラスが減少方向）。</p>
+    <div class="table-wrap"><table id="dataTable"></table></div>
+  </section>
+
+  <footer>
+    <p>出典: 各社のディスクロージャー誌（バーゼルⅢ第3の柱開示）。数値は <code>scripts/extract_irrbb.py</code> でPDFから抽出し、開示本文の比率と照合済みです。</p>
+    <p>本ページは公開情報を整理した分析用のプロトタイプであり、投資助言ではありません。</p>
+  </footer>
+</main>
+
+<script>
+const SCEN = { up: "上方パラレル", down: "下方パラレル", steepener: "スティープ化", flattener: "フラット化", short_up: "短期金利上昇", short_down: "短期金利低下" };
+const LIMIT = 15;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const oku = v => v == null ? "―" : (v / 100).toLocaleString("ja-JP", { maximumFractionDigits: 0 });
+const pct = (v, d = 2) => v.toFixed(d) + "%";
+const plabel = p => p.replace(/^(\d{4})-(\d{2})$/, (_, y, m) => `${y}年${+m}月末`);
+let DATA, period, charts = {};
+
+function colors() { return [css("--s1"), css("--s2"), css("--s3")]; }
+
+function legendHTML(banks) {
+  const c = colors();
+  return banks.map((b, i) => `<span><i class="dot" style="background:${c[i]}"></i>${b.short}</span>`).join("");
+}
+
+function renderTiles() {
+  const [prev, cur] = DATA.periods;
+  const c = colors();
+  document.getElementById("tiles").innerHTML = DATA.banks.map((b, i) => {
+    const d = b.data[cur], p = b.data[prev];
+    const r = d.eve.max / d.tier1 * 100, rp = p.eve.max / p.tier1 * 100;
+    const maxKey = Object.keys(SCEN).find(k => d.eve[k] === d.eve.max);
+    const diff = r - rp;
+    return `<div class="tile">
+      <div class="who"><i class="dot" style="background:${c[i]}"></i>${b.name}</div>
+      <div class="big">${pct(r)}<small>ΔEVE ÷ Tier1</small></div>
+      <div class="delta">前年 ${pct(rp)} から ${diff >= 0 ? "+" : "−"}${Math.abs(diff).toFixed(2)}pt</div>
+      <div class="meter" title="重要性テスト基準 15%"><i style="width:${Math.min(r / 20 * 100, 100)}%;background:${c[i]}"></i><b style="left:${LIMIT / 20 * 100}%"></b></div>
+      <div class="meter-cap"><span>0%</span><span>基準 15%</span><span>20%</span></div>
+      <dl>
+        <dt>ΔEVE 最大値</dt><dd>${oku(d.eve.max)} 億円</dd>
+        <dt>最大シナリオ</dt><dd>${SCEN[maxKey]}</dd>
+        <dt>Tier1資本</dt><dd>${(d.tier1 / 1e6).toFixed(2)} 兆円</dd>
+      </dl>
+    </div>`;
+  }).join("");
+}
+
+function baseOptions() {
+  return {
+    responsive: true, maintainAspectRatio: false, animation: { duration: 200 },
+    plugins: { legend: { display: false }, tooltip: { mode: "index", intersect: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: css("--text-2") }, border: { color: css("--border") } },
+      y: { grid: { color: css("--grid") }, ticks: { color: css("--text-2") }, border: { display: false } }
+    }
+  };
+}
+
+function renderEve() {
+  const c = colors();
+  const keys = Object.keys(SCEN);
+  const datasets = DATA.banks.map((b, i) => {
+    const d = b.data[period];
+    return {
+      label: b.short, backgroundColor: c[i], borderRadius: 4, borderSkipped: "start",
+      maxBarThickness: 22, categoryPercentage: 0.7, barPercentage: 0.9,
+      data: keys.map(k => d.eve[k] == null ? null : +(d.eve[k] / d.tier1 * 100).toFixed(2)),
+      raw: keys.map(k => d.eve[k])
+    };
+  });
+  const opt = baseOptions();
+  opt.scales.y.ticks.callback = v => v + "%";
+  opt.plugins.tooltip.callbacks = {
+    label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}%（${oku(ctx.dataset.raw[ctx.dataIndex])} 億円）`
+  };
+  charts.eve?.destroy();
+  charts.eve = new Chart(document.getElementById("eveChart"), { type: "bar", data: { labels: keys.map(k => SCEN[k]), datasets }, options: opt });
+}
+
+function renderNii() {
+  const c = colors();
+  const cur = DATA.periods.at(-1);
+  const datasets = DATA.banks.map((b, i) => ({
+    label: b.short, backgroundColor: c[i], borderRadius: 4, maxBarThickness: 36,
+    data: ["up", "down"].map(k => -b.data[cur].nii[k] / 100)
+  }));
+  const opt = baseOptions();
+  opt.scales.y.ticks.callback = v => v.toLocaleString("ja-JP");
+  opt.plugins.tooltip.callbacks = { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y >= 0 ? "+" : ""}${ctx.parsed.y.toLocaleString("ja-JP", { maximumFractionDigits: 0 })} 億円` };
+  charts.nii?.destroy();
+  charts.nii = new Chart(document.getElementById("niiChart"), {
+    type: "bar", data: { labels: ["金利上昇（上方パラレル）", "金利低下（下方パラレル）"], datasets }, options: opt
+  });
+}
+
+function renderShock() {
+  const m = +document.getElementById("mult").value;
+  document.getElementById("multLabel").textContent = `×${m}（円 +${Math.round(100 * m)}bp 相当）`;
+  const c = colors();
+  const cur = DATA.periods.at(-1);
+  const SCALE = 30;
+  document.getElementById("shock").innerHTML = DATA.banks.map((b, i) => {
+    const d = b.data[cur];
+    const r = d.eve.up / d.tier1 * 100 * m;
+    return `<div class="bar"><span>${b.short}</span>
+      <div class="track"><i style="width:${Math.min(r / SCALE * 100, 100)}%;background:${c[i]}"></i><b style="left:${LIMIT / SCALE * 100}%"></b></div>
+      <span class="val" style="color:${r > LIMIT ? css("--limit") : "inherit"}">${pct(r, 1)}</span></div>`;
+  }).join("") + `<div class="meter-cap" style="padding:0 74px 0 74px"><span>0%</span><span>15%</span><span>30%</span></div>`;
+}
+
+function renderNotes() {
+  const rows = [["計測対象", "scope"], ["通貨の集計方法", "aggregation"], ["コア預金の前提", "core_deposit"]];
+  document.getElementById("notes").innerHTML =
+    `<thead><tr><th></th>${DATA.banks.map(b => `<th>${b.short}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(([l, k]) => `<tr><th>${l}</th>${DATA.banks.map(b => `<td>${b[k]}</td>`).join("")}</tr>`).join("") +
+    `<tr><th>出典</th>${DATA.banks.map(b => `<td><a href="${b.source.url}" target="_blank" rel="noopener">${b.source.doc}</a>（PDF ${b.source.pdf_page}ページ）</td>`).join("")}</tr></tbody>`;
+}
+
+function renderTable() {
+  const keys = Object.keys(SCEN);
+  const head = `<thead><tr><th>銀行</th><th>基準日</th>${keys.map(k => `<th>ΔEVE ${SCEN[k]}</th>`).join("")}<th>ΔEVE 最大</th><th>ΔNII 上方</th><th>ΔNII 下方</th><th>Tier1</th><th>ΔEVE÷Tier1</th></tr></thead>`;
+  const body = DATA.banks.flatMap(b => [...DATA.periods].reverse().map(p => {
+    const d = b.data[p];
+    return `<tr><td>${b.short}</td><td>${plabel(p)}</td>${keys.map(k => `<td class="num">${oku(d.eve[k])}</td>`).join("")}
+      <td class="num">${oku(d.eve.max)}</td><td class="num">${oku(d.nii.up)}</td><td class="num">${oku(d.nii.down)}</td>
+      <td class="num">${oku(d.tier1)}</td><td class="num">${pct(d.eve.max / d.tier1 * 100)}</td></tr>`;
+  })).join("");
+  document.getElementById("dataTable").innerHTML = head + "<tbody>" + body + "</tbody>";
+}
+
+function renderSeg() {
+  document.getElementById("periodSeg").innerHTML = [...DATA.periods].reverse().map(p =>
+    `<button type="button" data-p="${p}" aria-pressed="${p === period}">${plabel(p)}</button>`).join("");
+}
+
+function renderAll() {
+  renderTiles(); renderEve(); renderNii(); renderShock();
+  document.getElementById("legend1").innerHTML = legendHTML(DATA.banks);
+  document.getElementById("legend2").innerHTML = legendHTML(DATA.banks);
+}
+
+fetch("data/irrbb.json").then(r => r.json()).then(d => {
+  DATA = d; period = d.periods.at(-1);
+  document.getElementById("asof").textContent = `基準日 ${plabel(period)}（前年比較 ${plabel(d.periods[0])}）・単位は億円`;
+  renderSeg(); renderNotes(); renderTable(); renderAll();
+  document.getElementById("periodSeg").addEventListener("click", e => {
+    const p = e.target.dataset?.p; if (!p) return;
+    period = p; renderSeg(); renderEve();
+  });
+  document.getElementById("mult").addEventListener("input", renderShock);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+}).catch(err => {
+  document.getElementById("tiles").innerHTML = `<p class="err">データを読み込めませんでした（${err.message}）。ローカルでは <code>python3 -m http.server -d docs</code> で開いてください。</p>`;
+});
+</script>
+</body>
+</html>
