@@ -54,6 +54,13 @@ h2{font-size:18px;margin:0 0 5px;display:flex;align-items:center;gap:8px}
 .chart-box{height:350px}
 .profile-summary{display:flex;gap:18px;flex-wrap:wrap;color:var(--text-2);font-size:12px;margin-bottom:8px}
 .profile-chart{height:390px}
+.methodology summary{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;cursor:pointer;list-style:none}
+.methodology summary::-webkit-details-marker{display:none}
+.methodology summary::after{content:'+';margin-left:auto;color:var(--text-2);font-size:22px;font-weight:400}
+.methodology[open] summary::after{content:'−'}
+.method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.method-grid article{border:1px solid var(--border);border-radius:9px;padding:12px;background:var(--bg)}
+.method-grid p{margin:4px 0 0;color:var(--text-2);font-size:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .shock{display:grid;gap:10px}
 .bar{display:grid;grid-template-columns:90px 1fr 52px;gap:8px;align-items:center;font-size:12px}
@@ -83,6 +90,7 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
 .rank-delta{font-size:11px}
 .chart-box{height:310px}
 .profile-chart{height:340px}
+.method-grid{grid-template-columns:1fr}
 .top{display:block}
 .lang{display:block;margin-bottom:12px}
 .card{padding:15px}

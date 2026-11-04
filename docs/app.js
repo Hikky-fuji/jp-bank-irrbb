@@ -32,6 +32,15 @@ const I = {
     profiles: 'Max ΔEVE and max disclosed ΔNII as percentages of capital. ΔNII normalization is for comparison, not a supervisory threshold.',
     profileEve: 'Highest economic-value sensitivity',
     profileNii: 'Highest earnings sensitivity',
+    profileBoth: 'Above the peer median on both',
+    peerMedian: 'Peer median',
+    method: 'How to read the comparison',
+    methodItems: [
+      ['ΔEVE', 'The modeled decline in economic value under each supervisory shock. Max ΔEVE is divided by the bank’s applicable capital basis.'],
+      ['ΔNII', 'The disclosure records a positive number as an income decline. Charts reverse that sign; the source-data table does not.'],
+      ['15% or 20%', 'Internationally active banks use Tier 1 capital and a 15% outlier threshold. Domestic-standard banks use core capital and 20%.'],
+      ['Missing data', 'A blank point means the scenario was not disclosed. It is not treated as zero. Cross-bank results also depend on behavioral assumptions.']
+    ],
     notes: 'Comparison notes',
     notesPick: 'Bank shown',
     data: 'Source data',
@@ -72,6 +81,15 @@ const I = {
     profiles: '最大ΔEVEと開示された最大ΔNIIを資本比で比較します。ΔNIIの資本比は比較用で、監督上の基準ではありません。',
     profileEve: '経済価値感応度が最大',
     profileNii: '収益感応度が最大',
+    profileBoth: '両指標が同業中央値超',
+    peerMedian: '同業中央値',
+    method: '比較の読み方',
+    methodItems: [
+      ['ΔEVE', '監督上の金利ショックで経済価値が減少するモデル値です。最大ΔEVEを各行に適用される資本分母で割ります。'],
+      ['ΔNII', '開示ではプラスが収益減少です。グラフだけ符号を反転し、データ一覧は開示符号を維持します。'],
+      ['15%と20%', '国際統一基準行はTier 1資本と15%基準、国内基準行はコア資本と20%基準を使います。'],
+      ['未開示値', '空欄はゼロではなく、そのシナリオが未開示という意味です。横比較は行動仮定の違いにも左右されます。']
+    ],
     notes: '比較するときの注意点',
     notesPick: '表示する銀行',
     data: 'データ一覧',
@@ -109,6 +127,11 @@ const N = (object, key) => J ? object[key] : (object[`${key}_en`] || object[key]
 const F = value => value == null ? '—' : (value / 100).toLocaleString(L, {maximumFractionDigits: 0});
 const PC = (value, digits = 2) => `${value.toFixed(digits)}%`;
 const PP = value => `${value > 0 ? '+' : ''}${value.toFixed(2)}pp`;
+const median = values => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+};
 const PD = period => J ? period.replace(/^(\d{4})-(\d{2})$/, (_, y, m) => `${y}年${+m}月末`) : period;
 const COLOR = bank => selected.has(bank.id)
   ? C(BRAND[bank.id] || `--s${[...selected].indexOf(bank.id) + 1}`)
@@ -164,6 +187,8 @@ function labels() {
   Q('shockSub').textContent = I.shocks;
   Q('niiSub').textContent = I.niis;
   Q('profileSub').textContent = I.profiles;
+  Q('methodTitle').innerHTML = icon('M9 18h6m-5 4h4m-7-9a5 5 0 1 1 10 0c0 2-2 3-2 5H9c0-2-2-3-2-5') + I.method;
+  Q('methodGrid').innerHTML = I.methodItems.map(([term, description]) => `<article><strong>${term}</strong><p>${description}</p></article>`).join('');
   Q('footer').textContent = I.disclaimer;
   Q('eveChart').setAttribute('aria-label', I.eve);
   Q('niiChart').setAttribute('aria-label', I.nii);
@@ -285,7 +310,30 @@ function profileChart() {
   }));
   const highEve = [...rows].sort((a, b) => b.eve - a.eve)[0];
   const highNii = [...rows].sort((a, b) => b.nii - a.nii)[0];
-  Q('profileSummary').innerHTML = `<span><strong>${I.profileEve}:</strong> ${N(highEve.bank, 'short')} ${PC(highEve.eve)}</span><span><strong>${I.profileNii}:</strong> ${N(highNii.bank, 'short')} ${PC(highNii.nii)}</span>`;
+  const medianEve = median(rows.map(row => row.eve));
+  const medianNii = median(rows.map(row => row.nii));
+  const highBoth = rows.filter(row => row.eve > medianEve && row.nii > medianNii);
+  Q('profileSummary').innerHTML = `<span><strong>${I.profileEve}:</strong> ${N(highEve.bank, 'short')} ${PC(highEve.eve)}</span><span><strong>${I.profileNii}:</strong> ${N(highNii.bank, 'short')} ${PC(highNii.nii)}</span><span><strong>${I.profileBoth}:</strong> ${highBoth.map(row => N(row.bank, 'short')).join(', ') || '—'}</span>`;
+  const peerMedianPlugin = {
+    id: 'peerMedian',
+    beforeDatasetsDraw(chart) {
+      const {ctx, chartArea, scales} = chart;
+      const x = scales.x.getPixelForValue(medianEve);
+      const y = scales.y.getPixelForValue(medianNii);
+      ctx.save();
+      ctx.strokeStyle = C('--text-2');
+      ctx.lineWidth = 1;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x, chartArea.top); ctx.lineTo(x, chartArea.bottom);
+      ctx.moveTo(chartArea.left, y); ctx.lineTo(chartArea.right, y);
+      ctx.stroke();
+      ctx.fillStyle = C('--text-2');
+      ctx.font = '11px system-ui';
+      ctx.fillText(I.peerMedian, x + 5, chartArea.top + 13);
+      ctx.restore();
+    }
+  };
   charts.profile?.destroy();
   charts.profile = new Chart(Q('profileChart'), {
     type: 'scatter',
@@ -298,6 +346,7 @@ function profileChart() {
       pointRadius: selected.has(row.bank.id) ? 7 : 5,
       pointHoverRadius: 8
     }))},
+    plugins: [peerMedianPlugin],
     options: {
       responsive: true,
       maintainAspectRatio: false,
