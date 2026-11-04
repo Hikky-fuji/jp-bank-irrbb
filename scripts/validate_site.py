@@ -1,4 +1,6 @@
+import json
 import re
+import struct
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
@@ -60,15 +62,29 @@ def validate_page(path, expected_lang):
         errors.append(f"{label}: ids used by app.js are missing {missing}")
     for reference in parser.assets:
         parsed = urlparse(reference)
-        if parsed.scheme or reference.startswith(("/", "#")):
+        if parsed.scheme or reference.startswith("#"):
             continue
-        target = (path.parent / parsed.path).resolve()
+        target = (DOCS / parsed.path.lstrip("/")).resolve() if reference.startswith("/") else (path.parent / parsed.path).resolve()
+        if parsed.path.endswith("/"):
+            target /= "index.html"
         if not target.is_file():
             errors.append(f"{label}: missing local asset {reference}")
 
 
 validate_page(DOCS / "index.html", "en")
 validate_page(DOCS / "ja/index.html", "ja")
+
+manifest = json.loads((DOCS / "site.webmanifest").read_text())
+for item in manifest.get("icons", []):
+    target = DOCS / item.get("src", "").lstrip("/")
+    if not target.is_file():
+        errors.append(f"site.webmanifest: missing icon {item.get('src')}")
+        continue
+    declared = item.get("sizes", "").split("x")
+    if len(declared) == 2 and target.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n":
+        width, height = struct.unpack(">II", target.read_bytes()[16:24])
+        if [str(width), str(height)] != declared:
+            errors.append(f"site.webmanifest: {target.name} dimensions do not match {item.get('sizes')}")
 
 if errors:
     raise SystemExit("\n".join(errors))
