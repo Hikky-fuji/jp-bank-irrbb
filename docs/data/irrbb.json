@@ -433,6 +433,66 @@
           "capital": 371304
         }
       }
+    },
+    {
+      "id": "ffg",
+      "group": "regional",
+      "name": "ふくおかフィナンシャルグループ",
+      "name_en": "Fukuoka Financial Group",
+      "short": "ふくおかFG",
+      "short_en": "Fukuoka FG",
+      "scope": "ふくおかFG連結（持株会社および傘下5行）",
+      "scope_en": "Fukuoka FG consolidated, including the holding company and five banks",
+      "capital_basis": "domestic",
+      "outlier_threshold_pct": 20,
+      "capital_label": "自己資本の額",
+      "capital_label_en": "Regulatory capital",
+      "aggregation": "全通貨の経済価値・期間収益の減少額を単純合算（通貨間相関なし）",
+      "aggregation_en": "Decreases summed across all currencies without cross-currency correlations.",
+      "core_deposit": "内部モデル。平均2.361年、最長10年（みんなの銀行は金融庁の保守的前提）",
+      "core_deposit_en": "Internal model: average 2.361 years, maximum 10 years; Minna Bank uses the FSA conservative assumption.",
+      "source": {
+        "doc": "FFGディスクロージャー誌2026 財務データ編",
+        "doc_en": "FFG 2026 financial data disclosure",
+        "url": "https://www.fukuoka-fg.com/investorimage/ir_pdf/202607_zaimu/ffg.pdf",
+        "pdf_page": 54
+      },
+      "data": {
+        "2026-03": {
+          "eve": {
+            "up": 68968,
+            "down": 64697,
+            "steepener": 42707,
+            "flattener": null,
+            "short_up": null,
+            "short_down": null,
+            "max": 68968
+          },
+          "nii": {
+            "up": 47724,
+            "down": -18643,
+            "max": 47724
+          },
+          "capital": 986146
+        },
+        "2025-03": {
+          "eve": {
+            "up": 59176,
+            "down": 159077,
+            "steepener": 20745,
+            "flattener": null,
+            "short_up": null,
+            "short_down": null,
+            "max": 159077
+          },
+          "nii": {
+            "up": 67925,
+            "down": -25477,
+            "max": 67925
+          },
+          "capital": 942208
+        }
+      }
     }
   ]
 }
