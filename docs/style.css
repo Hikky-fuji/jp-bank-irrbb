@@ -2,6 +2,7 @@
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--surface:#191c20;--border:#30353b;--grid:#262b30;--text:#f3f4f6;--text-2:#c8cdd3;--muted:#9ca3af;--limit:#ff8a82;--improve:#5eead4;--accent:#69a2ff;--gray:#6f7782;--s1:#a78bfa;--s2:#f59e0b;--s3:#22d3ee}
 }
 *{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif}
 main{max-width:1180px;margin:auto;padding:24px 16px 64px}
 .top,.row{display:flex;justify-content:space-between;gap:18px;align-items:flex-start}
